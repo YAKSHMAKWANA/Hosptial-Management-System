@@ -1,0 +1,124 @@
+{% extends 'hms/base.html' %}
+{% block title %}Dashboard - HMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-icon" style="background:#e3f0ff">👥</div>
+        <span class="text-success small fw-500">Total</span>
+      </div>
+      <div class="stat-value">{{ total_patients }}</div>
+      <div class="stat-label">Registered Patients</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-icon" style="background:#e3f9e5">🩺</div>
+        <span class="text-success small fw-500">Active</span>
+      </div>
+      <div class="stat-value">{{ total_doctors }}</div>
+      <div class="stat-label">Doctors on Staff</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-icon" style="background:#fff3cd">📅</div>
+        <span class="text-warning small fw-500">Today</span>
+      </div>
+      <div class="stat-value">{{ today_appointments }}</div>
+      <div class="stat-label">Today's Appointments</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-icon" style="background:#ffe3e3">💰</div>
+        <span class="text-danger small fw-500">Month</span>
+      </div>
+      <div class="stat-value">₹{{ monthly_revenue }}</div>
+      <div class="stat-label">Monthly Revenue</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Today's Appointments -->
+  <div class="col-xl-8">
+    <div class="hms-table">
+      <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+        <h6 class="mb-0 fw-600" style="color:#1a3a4a">📅 Today's Appointments</h6>
+        <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in today_appt_list %}
+          <tr>
+            <td>{{ appt.patient.name }}</td>
+            <td>Dr. {{ appt.doctor.name }}</td>
+            <td>{{ appt.appointment_time|time:"h:i A" }}</td>
+            <td>
+              <span class="badge-status badge-{{ appt.status|lower }}">{{ appt.status }}</span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-4">No appointments today</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Patients -->
+  <div class="col-xl-4">
+    <div class="hms-table">
+      <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+        <h6 class="mb-0 fw-600" style="color:#1a3a4a">👥 Recent Patients</h6>
+        <a href="{% url 'patient_add' %}" class="btn btn-sm btn-primary">+ Add</a>
+      </div>
+      <div class="p-2">
+        {% for p in recent_patients %}
+        <a href="{% url 'patient_detail' p.pk %}" class="text-decoration-none">
+          <div class="d-flex align-items-center gap-3 p-2 rounded-3 mb-1" style="transition:.2s" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background='transparent'">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#1a6b8a,#2196a0);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.8rem">
+              {{ p.name|slice:":1" }}
+            </div>
+            <div>
+              <div style="font-size:.88rem;font-weight:500;color:#1a3a4a">{{ p.name }}</div>
+              <div style="font-size:.75rem;color:#6c8ea0">{{ p.patient_id }} • {{ p.phone }}</div>
+            </div>
+          </div>
+        </a>
+        {% empty %}
+        <p class="text-center text-muted py-3 small">No patients yet</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="form-card">
+      <h6 class="fw-600 mb-3" style="color:#1a3a4a">⚡ Quick Actions</h6>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'patient_add' %}" class="btn btn-primary"><i class="bi bi-person-plus me-2"></i>New Patient</a>
+        <a href="{% url 'appointment_add' %}" class="btn btn-outline-primary"><i class="bi bi-calendar-plus me-2"></i>Book Appointment</a>
+        <a href="{% url 'doctor_add' %}" class="btn btn-outline-secondary"><i class="bi bi-person-badge me-2"></i>Add Doctor</a>
+        <a href="{% url 'bill_add' %}" class="btn btn-outline-success"><i class="bi bi-receipt me-2"></i>Create Bill</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

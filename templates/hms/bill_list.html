@@ -1,0 +1,44 @@
+{% extends 'hms/base.html' %}
+{% block title %}Billing - HMS{% endblock %}
+{% block page_title %}Billing Management{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <form method="GET" class="search-box" style="width:300px">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by patient or bill number...">
+  </form>
+  <a href="{% url 'bill_add' %}" class="btn btn-primary"><i class="bi bi-receipt me-2"></i>Create Bill</a>
+</div>
+
+<div class="hms-table">
+  <table class="table">
+    <thead>
+      <tr><th>Bill No.</th><th>Patient</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Method</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for b in bills %}
+      <tr>
+        <td><span class="fw-500" style="color:#1a6b8a">{{ b.bill_number }}</span></td>
+        <td>{{ b.patient.name }}<br><small class="text-muted">{{ b.patient.patient_id }}</small></td>
+        <td>{{ b.bill_date|date:"d M Y" }}</td>
+        <td class="fw-500">₹{{ b.total_amount }}</td>
+        <td class="text-success">₹{{ b.paid_amount }}</td>
+        <td class="{% if b.balance_amount > 0 %}text-danger{% else %}text-success{% endif %}">₹{{ b.balance_amount }}</td>
+        <td><span class="badge" style="background:#e8f4f8;color:#1a6b8a">{{ b.payment_method }}</span></td>
+        <td><span class="badge-status badge-{{ b.payment_status|lower }}">{{ b.payment_status }}</span></td>
+        <td>
+          <a href="{% url 'bill_detail' b.pk %}" class="btn btn-sm btn-outline-info" title="View"><i class="bi bi-eye"></i></a>
+          <a href="{% url 'bill_edit' b.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'bill_delete' b.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9" class="text-center py-5 text-muted">
+        <i class="bi bi-receipt" style="font-size:2rem;display:block;margin-bottom:8px"></i>
+        No bills found. <a href="{% url 'bill_add' %}">Create first bill</a>
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

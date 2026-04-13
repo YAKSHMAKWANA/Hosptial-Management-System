@@ -1,0 +1,50 @@
+{% extends 'hms/base.html' %}
+{% block title %}Appointments - HMS{% endblock %}
+{% block page_title %}Appointment Management{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <form method="GET" class="d-flex gap-2">
+    <div class="search-box" style="width:260px">
+      <i class="bi bi-search"></i>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search patient or doctor...">
+    </div>
+    <select name="status" class="form-select" style="width:160px" onchange="this.form.submit()">
+      <option value="">All Status</option>
+      <option value="Scheduled" {% if status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+      <option value="Completed" {% if status == 'Completed' %}selected{% endif %}>Completed</option>
+      <option value="Cancelled" {% if status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+      <option value="No Show" {% if status == 'No Show' %}selected{% endif %}>No Show</option>
+    </select>
+  </form>
+  <a href="{% url 'appointment_add' %}" class="btn btn-primary"><i class="bi bi-calendar-plus me-2"></i>Book Appointment</a>
+</div>
+
+<div class="hms-table">
+  <table class="table">
+    <thead>
+      <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for a in appointments %}
+      <tr>
+        <td><span class="fw-500" style="color:#1a3a4a">{{ a.patient.name }}</span><br><small class="text-muted">{{ a.patient.patient_id }}</small></td>
+        <td>Dr. {{ a.doctor.name }}<br><small class="text-muted">{{ a.doctor.specialization }}</small></td>
+        <td>{{ a.appointment_date|date:"d M Y" }}</td>
+        <td>{{ a.appointment_time|time:"h:i A" }}</td>
+        <td>{{ a.reason|truncatechars:30 }}</td>
+        <td><span class="badge-status badge-{{ a.status|lower|cut:' ' }}">{{ a.status }}</span></td>
+        <td>
+          <a href="{% url 'appointment_edit' a.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'appointment_delete' a.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center py-5 text-muted">
+        <i class="bi bi-calendar-x" style="font-size:2rem;display:block;margin-bottom:8px"></i>
+        No appointments found. <a href="{% url 'appointment_add' %}">Book first appointment</a>
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
