@@ -1,0 +1,148 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}Create Staff Account{% endblock %}
+
+{% block page_title %}Create Staff Account{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+
+    <div class="card border-0 shadow rounded-4 p-4 mb-4 text-white"
+         style="background: linear-gradient(135deg, #2563eb, #0891b2);">
+
+        <h2>
+            <i class="bi bi-person-fill-add"></i>
+            Create Staff Account
+        </h2>
+
+        <p class="mb-0">
+            Create login accounts for doctors and receptionists.
+        </p>
+
+    </div>
+
+
+    <!-- FORM -->
+
+    <div class="card border-0 shadow rounded-4 p-4">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+
+            <div class="row g-4">
+
+                {% for field in form %}
+
+                <div class="col-md-6"
+                     id="wrapper_{{ field.name }}">
+
+                    <label class="form-label fw-semibold"
+                           for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="text-danger">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+
+                        <small class="text-secondary">
+                            {{ field.help_text }}
+                        </small>
+
+                    {% endif %}
+
+                    {% for error in field.errors %}
+
+                        <div class="text-danger mt-1">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <hr class="my-4">
+
+
+            <div class="d-flex gap-3">
+
+                <button type="submit"
+                        class="btn btn-primary px-4">
+
+                    <i class="bi bi-person-check-fill"></i>
+                    Create Account
+
+                </button>
+
+                <a href="{% url 'dashboard' %}"
+                   class="btn btn-secondary px-4">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const role = document.getElementById('id_role');
+
+    const doctor = document.getElementById('id_doctor');
+
+    const receptionist = document.getElementById('id_receptionist');
+
+    function toggleStaffFields() {
+
+        const isDoctor = role.value === 'Doctor';
+
+        document.getElementById('wrapper_doctor').style.display =
+            isDoctor ? 'block' : 'none';
+
+        document.getElementById('wrapper_receptionist').style.display =
+            isDoctor ? 'none' : 'block';
+
+        doctor.disabled = !isDoctor;
+
+        receptionist.disabled = isDoctor;
+
+    }
+
+    role.addEventListener('change', toggleStaffFields);
+
+    toggleStaffFields();
+
+</script>
+
+{% endblock %}

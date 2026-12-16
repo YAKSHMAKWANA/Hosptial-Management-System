@@ -1,0 +1,1038 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}Patient Reports | MediCare 3D{% endblock %}
+
+{% block page_title %}Patient Reports{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .report-hero {
+        background: linear-gradient(135deg, #172554, #2563eb, #0891b2);
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px rgba(37,99,235,.2);
+    }
+
+    .patient-stat {
+        padding: 25px;
+        border-radius: 20px;
+        color: white;
+        height: 100%;
+        transition: .3s;
+    }
+
+    .patient-stat:hover {
+        transform: translateY(-5px);
+    }
+
+    .patient-stat i {
+        font-size: 30px;
+    }
+
+    .patient-stat h2 {
+        font-weight: 800;
+        margin: 12px 0;
+    }
+
+    .total-card {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        box-shadow: 0 5px 0 #1e40af;
+    }
+
+    .male-card {
+        background: linear-gradient(135deg, #06b6d4, #0891b2);
+        box-shadow: 0 5px 0 #155e75;
+    }
+
+    .female-card {
+        background: linear-gradient(135deg, #a855f7, #7e22ce);
+        box-shadow: 0 5px 0 #6b21a8;
+    }
+
+    .other-card {
+        background: linear-gradient(135deg, #10b981, #047857);
+        box-shadow: 0 5px 0 #065f46;
+    }
+
+    .report-panel {
+        background: var(--surface, var(--bs-body-bg));
+        color: var(--text, var(--bs-body-color));
+        border: 1px solid var(--border, var(--bs-border-color));
+        border-radius: 22px;
+        padding: 25px;
+        height: 100%;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .panel-title {
+        font-weight: 700;
+        margin-bottom: 22px;
+    }
+
+    .report-panel .form-control,
+    .report-panel .form-select {
+        min-height: 45px;
+        border-radius: 10px;
+    }
+
+    .chart-box {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    .patient-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #60a5fa, #2563eb);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 15px;
+        vertical-align: middle;
+    }
+
+    .empty-report {
+        padding: 45px;
+        text-align: center;
+    }
+
+    @media(max-width: 576px) {
+
+        .report-panel {
+            padding: 16px;
+        }
+
+        .chart-box {
+            height: 250px;
+        }
+
+    }
+
+    @media print {
+
+        .sidebar,
+        .topbar,
+        .no-print,
+        .messages-container {
+            display: none !important;
+        }
+
+        .main-content {
+            margin: 0 !important;
+            width: 100% !important;
+        }
+
+        .report-panel {
+            box-shadow: none;
+            break-inside: avoid;
+        }
+
+        body {
+            background: white !important;
+            color: black !important;
+        }
+
+        .report-table {
+            color: black !important;
+        }
+
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+
+    <!-- HEADER -->
+
+    <div class="report-hero">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h2 class="fw-bold">
+
+                    <i class="bi bi-people-fill me-2"></i>
+
+                    Patient Reports
+
+                </h2>
+
+                <p class="mb-0">
+
+                    Patient Registration & Demographic Analytics
+
+                </p>
+
+            </div>
+
+            <div class="d-flex gap-2 no-print">
+
+                <a href="{% url 'reports_dashboard' %}"
+                   class="btn btn-light">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+
+                    Back
+
+                </a>
+
+                <button type="button"
+                        onclick="window.print()"
+                        class="btn btn-success">
+
+                    <i class="bi bi-printer-fill me-2"></i>
+
+                    Print Report
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="report-panel mb-4 no-print">
+
+        <h5 class="panel-title">
+
+            <i class="bi bi-funnel-fill text-primary me-2"></i>
+
+            Report Filters
+
+        </h5>
+
+        {% if filter_form.errors %}
+
+            <div class="alert alert-danger">
+
+                {{ filter_form.errors }}
+
+            </div>
+
+        {% endif %}
+
+        <form method="GET">
+
+            <div class="row g-3">
+
+
+                <!-- FROM DATE -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label class="form-label fw-semibold">
+
+                        From Date
+
+                    </label>
+
+                    <input type="date"
+                           name="from_date"
+                           class="form-control"
+                           value="{{ from_date|date:'Y-m-d' }}">
+
+                </div>
+
+
+                <!-- TO DATE -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label class="form-label fw-semibold">
+
+                        To Date
+
+                    </label>
+
+                    <input type="date"
+                           name="to_date"
+                           class="form-control"
+                           value="{{ to_date|date:'Y-m-d' }}">
+
+                </div>
+
+
+                <!-- GENDER -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label class="form-label fw-semibold">
+
+                        Gender
+
+                    </label>
+
+                    <select name="gender"
+                            class="form-select">
+
+                        <option value="">
+
+                            All Genders
+
+                        </option>
+
+                        <option value="M"
+                            {% if gender == 'M' %}selected{% endif %}>
+
+                            Male
+
+                        </option>
+
+                        <option value="F"
+                            {% if gender == 'F' %}selected{% endif %}>
+
+                            Female
+
+                        </option>
+
+                        <option value="O"
+                            {% if gender == 'O' %}selected{% endif %}>
+
+                            Other
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- BLOOD GROUP -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label class="form-label fw-semibold">
+
+                        Blood Group
+
+                    </label>
+
+                    <select name="blood_group"
+                            class="form-select">
+
+                        <option value="">
+
+                            All Blood Groups
+
+                        </option>
+
+                        {% for value, label in blood_groups %}
+
+                        <option value="{{ value }}"
+                            {% if blood_group == value %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- SEARCH -->
+
+                <div class="col-lg-8">
+
+                    <label class="form-label fw-semibold">
+
+                        Search Patient
+
+                    </label>
+
+                    <input type="text"
+                           name="q"
+                           value="{{ q }}"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Patient name, ID or phone number">
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="col-lg-4 d-flex
+                            align-items-end gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary flex-grow-1">
+
+                        <i class="bi bi-search me-2"></i>
+
+                        Generate Report
+
+                    </button>
+
+                    <a href="{% url 'patient_report' %}"
+                       class="btn btn-outline-secondary">
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="patient-stat total-card">
+
+                <i class="bi bi-people-fill"></i>
+
+                <h2>{{ total_patients }}</h2>
+
+                <div>Total Patients</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="patient-stat male-card">
+
+                <i class="bi bi-gender-male"></i>
+
+                <h2>{{ male_patients }}</h2>
+
+                <div>Male Patients</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="patient-stat female-card">
+
+                <i class="bi bi-gender-female"></i>
+
+                <h2>{{ female_patients }}</h2>
+
+                <div>Female Patients</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="patient-stat other-card">
+
+                <i class="bi bi-person-fill"></i>
+
+                <h2>{{ other_patients }}</h2>
+
+                <div>Other Patients</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CHARTS -->
+
+    {% if total_patients %}
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- REGISTRATION CHART -->
+
+        <div class="col-lg-8">
+
+            <div class="report-panel">
+
+                <h5 class="panel-title">
+
+                    <i class="bi bi-bar-chart-fill text-primary me-2"></i>
+
+                    Patient Registration Trend
+
+                </h5>
+
+                <div class="chart-box">
+
+                    <canvas id="registrationChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GENDER CHART -->
+
+        <div class="col-lg-4">
+
+            <div class="report-panel">
+
+                <h5 class="panel-title">
+
+                    <i class="bi bi-pie-chart-fill text-primary me-2"></i>
+
+                    Gender Distribution
+
+                </h5>
+
+                <div class="chart-box">
+
+                    <canvas id="genderChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BLOOD GROUP CHART -->
+
+    <div class="report-panel mb-4">
+
+        <h5 class="panel-title">
+
+            <i class="bi bi-droplet-fill text-danger me-2"></i>
+
+            Blood Group Distribution
+
+        </h5>
+
+        <div class="chart-box">
+
+            <canvas id="bloodChart"></canvas>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- PATIENT REPORT TABLE -->
+
+    <div class="report-panel mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-table text-primary me-2"></i>
+
+                Patient Report Records
+
+            </h5>
+
+            <span class="badge bg-primary">
+
+                {{ total_patients }} Records
+
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover report-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>No.</th>
+
+                        <th>Patient ID</th>
+
+                        <th>Patient Name</th>
+
+                        <th>Age</th>
+
+                        <th>Gender</th>
+
+                        <th>Blood Group</th>
+
+                        <th>Registration Date</th>
+
+                        <th class="no-print">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for patient in patients %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td class="fw-bold text-primary">
+
+                            {{ patient.patient_id }}
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex
+                                        align-items-center gap-2">
+
+                                <div class="patient-avatar">
+
+                                    {{ patient.name|first|upper }}
+
+                                </div>
+
+                                <strong>
+
+                                    {{ patient.name }}
+
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {{ patient.age }} Years
+
+                        </td>
+
+                        <td>
+
+                            {{ patient.get_gender_display }}
+
+                        </td>
+
+                        <td>
+
+                            {% if patient.blood_group %}
+
+                                <span class="badge bg-danger">
+
+                                    {{ patient.blood_group }}
+
+                                </span>
+
+                            {% else %}
+
+                                Not Recorded
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ patient.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td class="no-print">
+
+                            <a href="{% url 'patient_detail' patient.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-eye-fill me-1"></i>
+
+                                View
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8">
+
+                            <div class="empty-report">
+
+                                <i class="bi bi-people fs-1 text-secondary"></i>
+
+                                <h5 class="mt-3">
+
+                                    No Patients Found
+
+                                </h5>
+
+                                <p class="mb-0">
+
+                                    Try changing your report filters.
+
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SAFE CHART DATA -->
+
+{{ month_labels|json_script:"month-labels" }}
+
+{{ month_values|json_script:"month-values" }}
+
+{{ gender_labels|json_script:"gender-labels" }}
+
+{{ gender_values|json_script:"gender-values" }}
+
+{{ blood_labels|json_script:"blood-labels" }}
+
+{{ blood_values|json_script:"blood-values" }}
+
+
+<!-- CHART JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    if (typeof Chart === 'undefined') {
+
+        document.querySelectorAll('.chart-box')
+            .forEach(box => {
+
+                box.textContent =
+                    'Charts unavailable. Check internet connection.';
+
+            });
+
+        return;
+
+    }
+
+    function getData(id) {
+
+        return JSON.parse(
+            document.getElementById(id).textContent
+        );
+
+    }
+
+    const textColor = getComputedStyle(
+        document.querySelector('.report-panel')
+    ).color;
+
+
+    const commonOptions = {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        plugins: {
+
+            legend: {
+
+                labels: {
+
+                    color: textColor
+
+                }
+
+            }
+
+        }
+
+    };
+
+
+    // ======================================
+    // REGISTRATION CHART
+    // ======================================
+
+    const registrationCanvas =
+        document.getElementById('registrationChart');
+
+    if (registrationCanvas) {
+
+        new Chart(registrationCanvas, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: getData('month-labels'),
+
+                datasets: [{
+
+                    label: 'Registered Patients',
+
+                    data: getData('month-values'),
+
+                    backgroundColor: '#2563eb',
+
+                    borderRadius: 10
+
+                }]
+
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            precision: 0,
+
+                            color: textColor
+
+                        }
+
+                    },
+
+                    x: {
+
+                        ticks: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ======================================
+    // GENDER DISTRIBUTION CHART
+    // ======================================
+
+    const genderCanvas =
+        document.getElementById('genderChart');
+
+    if (genderCanvas) {
+
+        new Chart(genderCanvas, {
+
+            type: 'doughnut',
+
+            data: {
+
+                labels: getData('gender-labels'),
+
+                datasets: [{
+
+                    data: getData('gender-values'),
+
+                    backgroundColor: [
+
+                        '#0891b2',
+
+                        '#9333ea',
+
+                        '#10b981'
+
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                cutout: '65%',
+
+                plugins: {
+
+                    legend: {
+
+                        position: 'bottom',
+
+                        labels: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ======================================
+    // BLOOD GROUP CHART
+    // ======================================
+
+    const bloodCanvas =
+        document.getElementById('bloodChart');
+
+    if (bloodCanvas) {
+
+        new Chart(bloodCanvas, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: getData('blood-labels'),
+
+                datasets: [{
+
+                    label: 'Patients',
+
+                    data: getData('blood-values'),
+
+                    backgroundColor: [
+
+                        '#ef4444',
+
+                        '#2563eb',
+
+                        '#10b981',
+
+                        '#f59e0b',
+
+                        '#8b5cf6',
+
+                        '#06b6d4',
+
+                        '#ec4899',
+
+                        '#64748b'
+
+                    ],
+
+                    borderRadius: 10
+
+                }]
+
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            precision: 0,
+
+                            color: textColor
+
+                        }
+
+                    },
+
+                    x: {
+
+                        ticks: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

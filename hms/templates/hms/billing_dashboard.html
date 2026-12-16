@@ -1,0 +1,985 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}Billing Dashboard | MediCare 3D{% endblock %}
+{% block page_title %}Billing Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .billing-hero {
+        background: linear-gradient(135deg, #071d49, #2563eb, #0d9488);
+        padding: 30px;
+        color: white;
+        border-radius: 24px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px rgba(37,99,235,.2);
+    }
+
+    .finance-card {
+        padding: 24px;
+        border-radius: 20px;
+        color: white;
+        height: 100%;
+        transition: .25s ease;
+    }
+
+    .finance-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .finance-card h3 {
+        font-weight: 800;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .finance-card i {
+        font-size: 28px;
+    }
+
+    .revenue-card {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        box-shadow: 0 5px 0 #1e3a8a;
+    }
+
+    .collection-card {
+        background: linear-gradient(135deg, #10b981, #047857);
+        box-shadow: 0 5px 0 #065f46;
+    }
+
+    .monthly-card {
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        box-shadow: 0 5px 0 #5b21b6;
+    }
+
+    .pending-card {
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+        box-shadow: 0 5px 0 #991b1b;
+    }
+
+    .analytics-card {
+        background: var(--surface, var(--bs-body-bg));
+        color: var(--text, var(--bs-body-color));
+        border: 1px solid var(--border, var(--bs-border-color));
+        border-radius: 22px;
+        padding: 25px;
+        height: 100%;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .analytics-title {
+        font-weight: 700;
+        margin-bottom: 24px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    .bill-count-card {
+        background: var(--surface, var(--bs-body-bg));
+        border: 1px solid var(--border, var(--bs-border-color));
+        border-radius: 18px;
+        padding: 24px;
+        text-align: center;
+        height: 100%;
+        box-shadow: 0 6px 20px rgba(37,99,235,.07);
+    }
+
+    .bill-count-card h2 {
+        font-weight: 800;
+        margin: 10px 0;
+    }
+
+    .analytics-card .table td,
+    .analytics-card .table th {
+        padding: 14px;
+        vertical-align: middle;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px;
+    }
+
+    @media(max-width: 576px) {
+
+        .analytics-card {
+            padding: 16px;
+        }
+
+        .chart-container {
+            height: 250px;
+        }
+
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+
+    <!-- HEADER -->
+
+    <div class="billing-hero">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h2 class="fw-bold">
+
+                    <i class="bi bi-bar-chart-fill me-2"></i>
+
+                    Billing Dashboard
+
+                </h2>
+
+                <p class="mb-1">
+
+                    Financial Overview & Revenue Analytics
+
+                </p>
+
+                <small>
+
+                    {{ today|date:"l, d F Y" }}
+
+                </small>
+
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <a href="{% url 'bill_list' %}"
+                   class="btn btn-light">
+
+                    <i class="bi bi-list-ul me-2"></i>
+
+                    All Bills
+
+                </a>
+
+                <a href="{% url 'bill_add' %}"
+                   class="btn btn-success">
+
+                    <i class="bi bi-plus-circle me-2"></i>
+
+                    Create Bill
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FINANCIAL STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-card revenue-card">
+
+                <i class="bi bi-wallet-fill"></i>
+
+                <div class="mt-3">Total Revenue</div>
+
+                <h3>₹{{ total_revenue|floatformat:2 }}</h3>
+
+                <small>All recorded bill collections</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-card collection-card">
+
+                <i class="bi bi-calendar-check-fill"></i>
+
+                <div class="mt-3">Today's Collection</div>
+
+                <h3>₹{{ today_collection|floatformat:2 }}</h3>
+
+                <small>Payments received today</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-card monthly-card">
+
+                <i class="bi bi-graph-up-arrow"></i>
+
+                <div class="mt-3">Monthly Revenue</div>
+
+                <h3>₹{{ monthly_revenue|floatformat:2 }}</h3>
+
+                <small>{{ today|date:"F Y" }}</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-card pending-card">
+
+                <i class="bi bi-hourglass-split"></i>
+
+                <div class="mt-3">Pending Balance</div>
+
+                <h3>₹{{ pending_balance|floatformat:2 }}</h3>
+
+                <small>Total outstanding amount</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- LEGACY PAYMENT NOTICE -->
+
+    {% if legacy_difference != 0 %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-info-circle-fill me-2"></i>
+
+            Bill totals and individual payment records differ by
+
+            ₹{{ legacy_difference|floatformat:2 }}.
+
+            Daily and monthly charts use individual payment records.
+
+            Older payments may require reconciliation.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- BILL COUNT STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="bill-count-card">
+
+                <i class="bi bi-receipt text-primary fs-2"></i>
+
+                <h2>{{ total_bills }}</h2>
+
+                <div>Total Bills</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="bill-count-card">
+
+                <i class="bi bi-check-circle-fill text-success fs-2"></i>
+
+                <h2>{{ paid_bills }}</h2>
+
+                <div>Paid Bills</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="bill-count-card">
+
+                <i class="bi bi-pie-chart-fill text-warning fs-2"></i>
+
+                <h2>{{ partial_bills }}</h2>
+
+                <div>Partial Payments</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="bill-count-card">
+
+                <i class="bi bi-clock-history text-danger fs-2"></i>
+
+                <h2>{{ pending_bills }}</h2>
+
+                <div>Pending Bills</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REVENUE CHART -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+
+            <div class="analytics-card">
+
+                <h5 class="analytics-title">
+
+                    <i class="bi bi-bar-chart-fill text-primary me-2"></i>
+
+                    Monthly Revenue Trend
+
+                </h5>
+
+                <div class="chart-container">
+
+                    <canvas id="revenueChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYMENT STATUS CHART -->
+
+        <div class="col-lg-4">
+
+            <div class="analytics-card">
+
+                <h5 class="analytics-title">
+
+                    <i class="bi bi-pie-chart-fill text-primary me-2"></i>
+
+                    Payment Status
+
+                </h5>
+
+                {% if total_bills %}
+
+                    <div class="chart-container">
+
+                        <canvas id="statusChart"></canvas>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        No bills available.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT METHOD CHART -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-12">
+
+            <div class="analytics-card">
+
+                <h5 class="analytics-title">
+
+                    <i class="bi bi-credit-card-fill text-primary me-2"></i>
+
+                    Payment Method Analysis
+
+                </h5>
+
+                {% if method_labels %}
+
+                    <div class="chart-container">
+
+                        <canvas id="methodChart"></canvas>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        No payment records available.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECENT PAYMENTS -->
+
+    <div class="analytics-card mb-4">
+
+        <h5 class="analytics-title">
+
+            <i class="bi bi-clock-history text-primary me-2"></i>
+
+            Recent Transactions
+
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Patient</th>
+                        <th>Bill Number</th>
+                        <th>Method</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for payment in recent_payments %}
+
+                    <tr>
+
+                        <td class="fw-bold">
+
+                            PAY{{ payment.pk|stringformat:"05d" }}
+
+                        </td>
+
+                        <td>{{ payment.bill.patient.name }}</td>
+
+                        <td>{{ payment.bill.bill_number }}</td>
+
+                        <td>
+
+                            <span class="badge bg-primary">
+
+                                {{ payment.payment_method }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ payment.payment_date|date:"d M Y, h:i A" }}
+
+                        </td>
+
+                        <td class="text-success fw-bold">
+
+                            ₹{{ payment.amount|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'payment_receipt' payment.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-receipt me-1"></i>
+
+                                Receipt
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center py-4">
+
+                            No transactions found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- OUTSTANDING BILLS -->
+
+    <div class="analytics-card mb-4">
+
+        <h5 class="analytics-title">
+
+            <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+
+            Outstanding Bills
+
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Bill Number</th>
+                        <th>Patient</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for bill in outstanding_bills %}
+
+                    <tr>
+
+                        <td>{{ bill.bill_number }}</td>
+
+                        <td>{{ bill.patient.name }}</td>
+
+                        <td>₹{{ bill.total_amount|floatformat:2 }}</td>
+
+                        <td class="text-success">
+
+                            ₹{{ bill.paid_amount|floatformat:2 }}
+
+                        </td>
+
+                        <td class="text-danger fw-bold">
+
+                            ₹{{ bill.outstanding|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            {% if bill.payment_status == 'Partial' %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Partial
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    Pending
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'bill_detail' bill.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                View
+
+                            </a>
+
+                            <a href="{% url 'payment_add' bill.pk %}"
+                               class="btn btn-sm btn-success">
+
+                                Pay
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center py-4">
+
+                            No outstanding bills.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SAFE JSON DATA -->
+
+{{ month_labels|json_script:"month-labels" }}
+
+{{ month_values|json_script:"month-values" }}
+
+{{ status_labels|json_script:"status-labels" }}
+
+{{ status_values|json_script:"status-values" }}
+
+{{ method_labels|json_script:"method-labels" }}
+
+{{ method_values|json_script:"method-values" }}
+
+
+<!-- CHART JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    if (typeof Chart === 'undefined') {
+
+        document.querySelectorAll('.chart-container')
+            .forEach(container => {
+
+                container.textContent =
+                    'Charts unavailable. Check your internet connection.';
+
+            });
+
+        return;
+
+    }
+
+    function getData(id) {
+
+        return JSON.parse(
+            document.getElementById(id).textContent
+        );
+
+    }
+
+    const textColor = getComputedStyle(
+        document.querySelector('.analytics-card')
+    ).color;
+
+    const currency = new Intl.NumberFormat('en-IN', {
+
+        style: 'currency',
+        currency: 'INR'
+
+    });
+
+    const commonOptions = {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        plugins: {
+
+            legend: {
+
+                labels: {
+
+                    color: textColor
+
+                }
+
+            }
+
+        }
+
+    };
+
+
+    // MONTHLY REVENUE CHART
+
+    const revenueCanvas =
+        document.getElementById('revenueChart');
+
+    if (revenueCanvas) {
+
+        new Chart(revenueCanvas, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: getData('month-labels'),
+
+                datasets: [{
+
+                    label: 'Monthly Revenue',
+
+                    data: getData('month-values'),
+
+                    backgroundColor: 'rgba(37,99,235,.8)',
+
+                    borderColor: '#2563eb',
+
+                    borderWidth: 1,
+
+                    borderRadius: 10
+
+                }]
+
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            color: textColor,
+
+                            callback: value =>
+                                currency.format(value)
+
+                        }
+
+                    },
+
+                    x: {
+
+                        ticks: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // PAYMENT STATUS CHART
+
+    const statusCanvas =
+        document.getElementById('statusChart');
+
+    if (statusCanvas) {
+
+        new Chart(statusCanvas, {
+
+            type: 'doughnut',
+
+            data: {
+
+                labels: getData('status-labels'),
+
+                datasets: [{
+
+                    data: getData('status-values'),
+
+                    backgroundColor: [
+
+                        '#10b981',
+
+                        '#f59e0b',
+
+                        '#ef4444'
+
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                cutout: '65%',
+
+                plugins: {
+
+                    legend: {
+
+                        position: 'bottom',
+
+                        labels: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // PAYMENT METHOD CHART
+
+    const methodCanvas =
+        document.getElementById('methodChart');
+
+    if (methodCanvas) {
+
+        new Chart(methodCanvas, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: getData('method-labels'),
+
+                datasets: [{
+
+                    label: 'Payment Collection',
+
+                    data: getData('method-values'),
+
+                    backgroundColor: [
+
+                        '#2563eb',
+
+                        '#10b981',
+
+                        '#8b5cf6',
+
+                        '#f59e0b'
+
+                    ],
+
+                    borderRadius: 10
+
+                }]
+
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                indexAxis: 'y',
+
+                scales: {
+
+                    x: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            color: textColor,
+
+                            callback: value =>
+                                currency.format(value)
+
+                        }
+
+                    },
+
+                    y: {
+
+                        ticks: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

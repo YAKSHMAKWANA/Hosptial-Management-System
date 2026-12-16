@@ -1,0 +1,718 @@
+
+{% extends 'hms/base.html' %}
+{% load l10n %}
+
+{% block title %}Record Payment | MediCare 3D{% endblock %}
+{% block page_title %}Record Payment{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .payment-banner {
+        background: linear-gradient(135deg, #064e3b, #059669, #0d9488);
+        color: white;
+        padding: 30px;
+        border-radius: 22px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 25px rgba(5,150,105,.2);
+    }
+
+    .payment-card {
+        background: var(--surface, var(--bs-body-bg));
+        color: var(--text, var(--bs-body-color));
+        border: 1px solid var(--border, var(--bs-border-color));
+        border-radius: 22px;
+        padding: 28px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .payment-card .form-control,
+    .payment-card .form-select {
+        min-height: 48px;
+        border-radius: 10px;
+    }
+
+    .payment-card .form-label {
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .payment-section-title {
+        font-weight: 700;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border, #64748b);
+    }
+
+    .payment-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 0;
+        border-bottom: 1px solid var(--border, #64748b);
+    }
+
+    .remaining-box {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+        padding: 25px;
+        border-radius: 18px;
+        margin-top: 25px;
+        box-shadow: 0 5px 0 #1e3a8a;
+    }
+
+    .remaining-box h2 {
+        font-weight: 800;
+        margin: 10px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    .payment-submit {
+        background: linear-gradient(135deg, #10b981, #047857);
+        color: white;
+        border: none;
+        padding: 14px 25px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 5px 0 #065f46;
+        transition: .2s;
+    }
+
+    .payment-submit:hover {
+        color: white;
+        background: #047857;
+        transform: translateY(-2px);
+    }
+
+    .payment-submit:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .payment-error {
+        color: #dc2626;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+
+    <!-- PAGE HEADER -->
+
+    <div class="payment-banner">
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-wallet2 me-2"></i>
+
+            Record Payment
+
+        </h2>
+
+        <p>
+
+            Record full or partial payment for
+
+            {{ bill.bill_number }}.
+
+        </p>
+
+        <a href="{% url 'bill_detail' bill.pk %}"
+           class="btn btn-light">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back to Invoice
+
+        </a>
+
+    </div>
+
+
+    <!-- PATIENT INFORMATION -->
+
+    <div class="payment-card">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+
+                <small class="text-muted">Patient Name</small>
+
+                <h5 class="fw-bold mt-2">
+
+                    {{ bill.patient.name }}
+
+                </h5>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <small class="text-muted">Patient ID</small>
+
+                <h5 class="fw-bold mt-2">
+
+                    {{ bill.patient.patient_id }}
+
+                </h5>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <small class="text-muted">Bill Number</small>
+
+                <h5 class="fw-bold mt-2">
+
+                    {{ bill.bill_number }}
+
+                </h5>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT FORM -->
+
+    <form method="POST" id="paymentForm">
+
+        {% csrf_token %}
+
+        {% if form.errors %}
+
+            <div class="alert alert-danger">
+
+                <h6 class="fw-bold">
+
+                    Please correct the following errors.
+
+                </h6>
+
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+
+                    {% for error in field.errors %}
+
+                        <div>{{ field.label }}: {{ error }}</div>
+
+                    {% endfor %}
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="row g-4">
+
+
+            <!-- LEFT SIDE -->
+
+            <div class="col-lg-7">
+
+                <div class="payment-card">
+
+                    <h5 class="payment-section-title">
+
+                        <i class="bi bi-credit-card-fill text-success me-2"></i>
+
+                        Payment Details
+
+                    </h5>
+
+
+                    <!-- PAYMENT AMOUNT -->
+
+                    <div class="mb-4">
+
+                        <label class="form-label"
+                               for="{{ form.amount.id_for_label }}">
+
+                            Payment Amount (₹) *
+
+                        </label>
+
+                        {{ form.amount }}
+
+                        {{ form.amount.errors }}
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center flex-wrap gap-2 mt-2">
+
+                            <small class="text-muted">
+
+                                Maximum: ₹{{ balance|floatformat:2 }}
+
+                            </small>
+
+                            <button type="button"
+                                    id="fullPaymentBtn"
+                                    class="btn btn-sm btn-outline-success">
+
+                                <i class="bi bi-check-all me-1"></i>
+
+                                Full Payment
+
+                            </button>
+
+                        </div>
+
+                        <div id="amountError"
+                             class="payment-error"
+                             role="alert"
+                             hidden>
+                        </div>
+
+                    </div>
+
+
+                    <!-- PAYMENT METHOD -->
+
+                    <div class="mb-4">
+
+                        <label class="form-label"
+                               for="{{ form.payment_method.id_for_label }}">
+
+                            Payment Method *
+
+                        </label>
+
+                        {{ form.payment_method }}
+
+                        {{ form.payment_method.errors }}
+
+                    </div>
+
+
+                    <!-- REFERENCE NUMBER -->
+
+                    <div class="mb-4">
+
+                        <label class="form-label"
+                               for="{{ form.reference_number.id_for_label }}">
+
+                            Transaction Reference
+
+                        </label>
+
+                        {{ form.reference_number }}
+
+                        {{ form.reference_number.errors }}
+
+                        <small class="text-muted">
+
+                            Optional reference for a payment already received.
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- NOTES -->
+
+                    <div class="mb-4">
+
+                        <label class="form-label"
+                               for="{{ form.notes.id_for_label }}">
+
+                            Payment Notes
+
+                        </label>
+
+                        {{ form.notes }}
+
+                        {{ form.notes.errors }}
+
+                    </div>
+
+
+                    <div class="alert alert-info">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        This form records a payment already received.
+
+                        It does not transfer money or process an online payment.
+
+                    </div>
+
+
+                    <!-- ACTION BUTTONS -->
+
+                    <div class="d-flex gap-3 flex-wrap mt-4">
+
+                        <button type="submit"
+                                class="payment-submit"
+                                id="submitPaymentBtn">
+
+                            <i class="bi bi-check-circle-fill me-2"></i>
+
+                            Record Payment
+
+                        </button>
+
+                        <a href="{% url 'bill_detail' bill.pk %}"
+                           class="btn btn-outline-secondary px-4 py-3">
+
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT SIDE -->
+
+            <div class="col-lg-5">
+
+                <div class="payment-card">
+
+                    <h5 class="payment-section-title">
+
+                        <i class="bi bi-calculator-fill text-primary me-2"></i>
+
+                        Payment Summary
+
+                    </h5>
+
+
+                    <div class="payment-summary-row">
+
+                        <span>Total Bill Amount</span>
+
+                        <strong>
+
+                            ₹{{ bill.total_amount|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="payment-summary-row">
+
+                        <span>Already Paid</span>
+
+                        <strong class="text-success">
+
+                            ₹{{ bill.paid_amount|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="payment-summary-row">
+
+                        <span>Current Balance</span>
+
+                        <strong class="text-danger">
+
+                            ₹{{ balance|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="payment-summary-row">
+
+                        <span>New Payment</span>
+
+                        <strong class="text-success"
+                                id="newPaymentDisplay">
+
+                            ₹0.00
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="payment-summary-row">
+
+                        <span>Total Paid After Payment</span>
+
+                        <strong id="totalPaidDisplay">
+
+                            ₹{{ bill.paid_amount|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="remaining-box">
+
+                        <small>
+
+                            <i class="bi bi-wallet-fill me-2"></i>
+
+                            Remaining Balance
+
+                        </small>
+
+                        <h2 id="remainingDisplay">
+
+                            ₹{{ balance|floatformat:2 }}
+
+                        </h2>
+
+                    </div>
+
+
+                    <div class="payment-summary-row mt-3">
+
+                        <span>Expected Payment Status</span>
+
+                        <span id="paymentStatus"
+                              class="badge bg-secondary px-3 py-2">
+
+                            {{ bill.payment_status }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- SERVER BILL DATA -->
+
+<div id="paymentData"
+
+     data-total="{{ bill.total_amount|unlocalize }}"
+
+     data-paid="{{ bill.paid_amount|unlocalize }}"
+
+     data-balance="{{ balance|unlocalize }}"
+
+     hidden>
+
+</div>
+
+
+<!-- LIVE PAYMENT CALCULATION -->
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const data = document.getElementById('paymentData').dataset;
+
+    const total = Math.round(Number(data.total) * 100);
+
+    const paid = Math.round(Number(data.paid) * 100);
+
+    const balance = Math.round(Number(data.balance) * 100);
+
+
+    const amountInput = document.getElementById('id_amount');
+
+    const submitButton = document.getElementById('submitPaymentBtn');
+
+    const errorBox = document.getElementById('amountError');
+
+    const statusBadge = document.getElementById('paymentStatus');
+
+    const paymentForm = document.getElementById('paymentForm');
+
+    const fullPaymentBtn = document.getElementById('fullPaymentBtn');
+
+
+    let submitting = false;
+
+
+    function currency(cents) {
+
+        return new Intl.NumberFormat('en-IN', {
+
+            style: 'currency',
+
+            currency: 'INR',
+
+            minimumFractionDigits: 2,
+
+            maximumFractionDigits: 2
+
+        }).format(cents / 100);
+
+    }
+
+
+    function calculatePayment() {
+
+        const rawAmount = Number(amountInput.value);
+
+        const amount = Math.round(rawAmount * 100);
+
+        let error = '';
+
+
+        if (!amountInput.value || !Number.isFinite(rawAmount)) {
+
+            error = 'Please enter a valid payment amount.';
+
+        }
+
+        else if (amount <= 0) {
+
+            error = 'Payment amount must be greater than zero.';
+
+        }
+
+        else if (amount > balance) {
+
+            error = 'Payment cannot exceed the pending balance.';
+
+        }
+
+        else if (Math.abs(rawAmount * 100 - amount) > 0.00001) {
+
+            error = 'Use a maximum of two decimal places.';
+
+        }
+
+
+        if (error) {
+
+            errorBox.textContent = error;
+
+            errorBox.hidden = false;
+
+            submitButton.disabled = true;
+
+            statusBadge.textContent = 'Awaiting Valid Amount';
+
+            statusBadge.className = 'badge bg-secondary px-3 py-2';
+
+            document.getElementById('newPaymentDisplay').textContent =
+                currency(0);
+
+            document.getElementById('totalPaidDisplay').textContent =
+                currency(paid);
+
+            document.getElementById('remainingDisplay').textContent =
+                currency(balance);
+
+            return false;
+
+        }
+
+
+        errorBox.hidden = true;
+
+        submitButton.disabled = submitting;
+
+
+        const newPaid = paid + amount;
+
+        const remaining = balance - amount;
+
+
+        document.getElementById('newPaymentDisplay').textContent =
+            currency(amount);
+
+        document.getElementById('totalPaidDisplay').textContent =
+            currency(newPaid);
+
+        document.getElementById('remainingDisplay').textContent =
+            currency(remaining);
+
+
+        if (newPaid === total) {
+
+            statusBadge.textContent = 'Paid';
+
+            statusBadge.className = 'badge bg-success px-3 py-2';
+
+        }
+
+        else {
+
+            statusBadge.textContent = 'Partial';
+
+            statusBadge.className =
+                'badge bg-warning text-dark px-3 py-2';
+
+        }
+
+        return true;
+
+    }
+
+
+    amountInput.setAttribute('min', '0.01');
+
+    amountInput.setAttribute('max', (balance / 100).toFixed(2));
+
+    amountInput.setAttribute('step', '0.01');
+
+
+    amountInput.addEventListener('input', calculatePayment);
+
+
+    fullPaymentBtn.disabled = balance <= 0;
+
+
+    fullPaymentBtn.addEventListener('click', function () {
+
+        amountInput.value = (balance / 100).toFixed(2);
+
+        calculatePayment();
+
+    });
+
+
+    paymentForm.addEventListener('submit', function (event) {
+
+        if (submitting || !calculatePayment()) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        submitting = true;
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = 'Recording Payment...';
+
+    });
+
+
+    calculatePayment();
+
+});
+
+</script>
+
+{% endblock %}

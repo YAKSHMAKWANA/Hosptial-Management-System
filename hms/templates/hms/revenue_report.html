@@ -1,0 +1,1490 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}Revenue Reports | MediCare 3D{% endblock %}
+
+{% block page_title %}Revenue & Financial Reports{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .revenue-hero {
+        background: linear-gradient(135deg, #172554, #047857, #0d9488);
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px rgba(5,150,105,.2);
+    }
+
+    .finance-stat {
+        padding: 24px;
+        border-radius: 20px;
+        color: white;
+        height: 100%;
+        transition: .3s ease;
+    }
+
+    .finance-stat:hover {
+        transform: translateY(-5px);
+    }
+
+    .finance-stat i {
+        font-size: 28px;
+    }
+
+    .finance-stat h2 {
+        font-size: clamp(20px, 2vw, 30px);
+        font-weight: 800;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .blue-stat {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        box-shadow: 0 5px 0 #1e40af;
+    }
+
+    .green-stat {
+        background: linear-gradient(135deg, #10b981, #047857);
+        box-shadow: 0 5px 0 #065f46;
+    }
+
+    .orange-stat {
+        background: linear-gradient(135deg, #f59e0b, #b45309);
+        box-shadow: 0 5px 0 #92400e;
+    }
+
+    .purple-stat {
+        background: linear-gradient(135deg, #a78bfa, #7c3aed);
+        box-shadow: 0 5px 0 #5b21b6;
+    }
+
+    .finance-panel {
+        background: var(--surface, var(--bs-body-bg));
+        color: var(--text, var(--bs-body-color));
+        border: 1px solid var(--border, var(--bs-border-color));
+        border-radius: 22px;
+        padding: 25px;
+        height: 100%;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .panel-heading {
+        font-weight: 700;
+        margin-bottom: 22px;
+    }
+
+    .finance-panel .form-control,
+    .finance-panel .form-select {
+        min-height: 45px;
+        border-radius: 10px;
+    }
+
+    .finance-chart {
+        position: relative;
+        height: 320px;
+        width: 100%;
+    }
+
+    .mini-stat {
+        padding: 20px;
+        border-radius: 18px;
+        text-align: center;
+        background: var(--surface, var(--bs-body-bg));
+        color: var(--text, var(--bs-body-color));
+        border: 1px solid var(--border, var(--bs-border-color));
+        height: 100%;
+    }
+
+    .mini-stat h4 {
+        font-weight: 800;
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .finance-table th,
+    .finance-table td {
+        padding: 14px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .collection-progress {
+        height: 14px;
+        border-radius: 20px;
+        width: 100%;
+    }
+
+    @media(max-width: 576px) {
+
+        .finance-panel {
+            padding: 16px;
+        }
+
+        .finance-chart {
+            height: 260px;
+        }
+
+    }
+
+    @media print {
+
+        .sidebar,
+        .topbar,
+        .no-print,
+        .messages-container {
+            display: none !important;
+        }
+
+        .main-content {
+            margin: 0 !important;
+            width: 100% !important;
+        }
+
+        body,
+        .finance-panel,
+        .mini-stat {
+            background: white !important;
+            color: black !important;
+        }
+
+        .finance-panel {
+            box-shadow: none;
+            height: auto;
+        }
+
+        .finance-table {
+            font-size: 10px;
+        }
+
+        .finance-table th,
+        .finance-table td {
+            padding: 5px;
+            white-space: normal;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+
+    <!-- HEADER -->
+
+    <div class="revenue-hero">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h2 class="fw-bold">
+
+                    <i class="bi bi-cash-stack me-2"></i>
+
+                    Revenue & Financial Reports
+
+                </h2>
+
+                <p class="mb-0">
+
+                    Hospital Billing & Payment Analytics
+
+                </p>
+
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap no-print">
+
+                <a href="{% url 'reports_dashboard' %}"
+                   class="btn btn-light">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+
+                    Back
+
+                </a>
+
+                <button type="button"
+                        onclick="window.print()"
+                        class="btn btn-success">
+
+                    <i class="bi bi-printer-fill me-2"></i>
+
+                    Print Report
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="finance-panel mb-4 no-print">
+
+        <h5 class="panel-heading">
+
+            <i class="bi bi-funnel-fill text-primary me-2"></i>
+
+            Financial Report Filters
+
+        </h5>
+
+        {% if filter_form.errors %}
+
+        <div class="alert alert-danger">
+
+            {{ filter_form.errors }}
+
+        </div>
+
+        {% endif %}
+
+        <form method="GET">
+
+            <div class="row g-3">
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label for="from_date"
+                           class="form-label fw-semibold">
+
+                        From Date
+
+                    </label>
+
+                    <input type="date"
+                           id="from_date"
+                           name="from_date"
+                           class="form-control"
+                           value="{{ from_date|date:'Y-m-d' }}">
+
+                </div>
+
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label for="to_date"
+                           class="form-label fw-semibold">
+
+                        To Date
+
+                    </label>
+
+                    <input type="date"
+                           id="to_date"
+                           name="to_date"
+                           class="form-control"
+                           value="{{ to_date|date:'Y-m-d' }}">
+
+                </div>
+
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label for="payment_method"
+                           class="form-label fw-semibold">
+
+                        Payment Method
+
+                    </label>
+
+                    <select name="payment_method"
+                            id="payment_method"
+                            class="form-select">
+
+                        <option value="">
+
+                            All Methods
+
+                        </option>
+
+                        {% for value, label in payment_methods %}
+
+                        <option value="{{ value }}"
+                            {% if selected_method == value %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-3 col-md-6">
+
+                    <label for="q"
+                           class="form-label fw-semibold">
+
+                        Search Patient / Bill
+
+                    </label>
+
+                    <input type="text"
+                           id="q"
+                           name="q"
+                           value="{{ q }}"
+                           maxlength="200"
+                           class="form-control"
+                           placeholder="Patient name or bill number">
+
+                </div>
+
+
+                <div class="col-12 d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-search me-2"></i>
+
+                        Generate Report
+
+                    </button>
+
+                    <a href="{% url 'revenue_report' %}"
+                       class="btn btn-outline-secondary">
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- REPORT PERIOD -->
+
+    <div class="mb-3">
+
+        <strong>Report Period:</strong>
+
+        {{ from_date|date:"d M Y"|default:"Beginning" }}
+
+        to
+
+        {{ to_date|date:"d M Y"|default:"All Dates" }}
+
+        <span class="ms-3">
+
+            <strong>Payment Method:</strong>
+
+            {{ selected_method|default:"All Methods" }}
+
+        </span>
+
+    </div>
+
+
+    <!-- FINANCIAL SUMMARY -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-stat blue-stat">
+
+                <i class="bi bi-receipt-cutoff"></i>
+
+                <h2>₹{{ total_billed|floatformat:2 }}</h2>
+
+                <div>Total Billed</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-stat green-stat">
+
+                <i class="bi bi-wallet2"></i>
+
+                <h2>₹{{ total_received|floatformat:2 }}</h2>
+
+                <div>Received Against Selected Bills</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-stat orange-stat">
+
+                <i class="bi bi-hourglass-split"></i>
+
+                <h2>₹{{ outstanding_balance|floatformat:2 }}</h2>
+
+                <div>Outstanding Balance</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="finance-stat purple-stat">
+
+                <i class="bi bi-cash-coin"></i>
+
+                <h2>₹{{ total_collection|floatformat:2 }}</h2>
+
+                <div>Period Payment Collection</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ADDITIONAL STATISTICS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-2 col-md-4 col-6">
+
+            <div class="mini-stat">
+
+                <i class="bi bi-receipt text-primary fs-3"></i>
+
+                <h4>{{ total_bills }}</h4>
+
+                <small>Total Bills</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-2 col-md-4 col-6">
+
+            <div class="mini-stat">
+
+                <i class="bi bi-check-circle-fill text-success fs-3"></i>
+
+                <h4>{{ paid_bills }}</h4>
+
+                <small>Paid Bills</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-2 col-md-4 col-6">
+
+            <div class="mini-stat">
+
+                <i class="bi bi-clock-fill text-warning fs-3"></i>
+
+                <h4>{{ pending_bills }}</h4>
+
+                <small>Pending Bills</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-2 col-md-4 col-6">
+
+            <div class="mini-stat">
+
+                <i class="bi bi-pie-chart-fill text-info fs-3"></i>
+
+                <h4>{{ partial_bills }}</h4>
+
+                <small>Partial Bills</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-2 col-md-4 col-6">
+
+            <div class="mini-stat">
+
+                <i class="bi bi-percent text-danger fs-3"></i>
+
+                <h4>₹{{ total_discount|floatformat:2 }}</h4>
+
+                <small>Total Discount</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-2 col-md-4 col-6">
+
+            <div class="mini-stat">
+
+                <i class="bi bi-calculator-fill text-success fs-3"></i>
+
+                <h4>₹{{ average_payment|floatformat:2 }}</h4>
+
+                <small>Average Payment</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- COLLECTION RATE -->
+
+    <div class="finance-panel mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center mb-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-graph-up-arrow text-success me-2"></i>
+
+                Bill Collection Rate
+
+            </h5>
+
+            <strong class="text-success fs-4">
+
+                {{ collection_rate }}%
+
+            </strong>
+
+        </div>
+
+        <progress
+            class="collection-progress"
+            value="{{ collection_rate|stringformat:'f' }}"
+            max="100">
+
+        </progress>
+
+        <p class="small text-secondary mt-2 mb-0">
+
+            Amount received against selected bills
+            divided by their total billed amount.
+
+        </p>
+
+    </div>
+
+
+    <!-- LEDGER WARNING -->
+
+    {% if ledger_difference != 0 %}
+
+    <div class="alert alert-warning">
+
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+        Hospital-wide billing and payment records differ by
+
+        <strong>
+
+            ₹{{ ledger_difference|floatformat:2 }}
+
+        </strong>.
+
+        This may include legacy payments or unreconciled records.
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- REPORT EXPLANATION -->
+
+    <div class="alert alert-info">
+
+        <strong>Report calculation:</strong>
+
+        Bill statistics use bill dates and current paid balances.
+
+        Payment collections use actual payment dates.
+
+        Payment method filters apply only to payment records
+        and collection charts.
+
+    </div>
+
+
+    <!-- MONTHLY REVENUE CHART -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+
+            <div class="finance-panel">
+
+                <h5 class="panel-heading">
+
+                    <i class="bi bi-bar-chart-fill text-success me-2"></i>
+
+                    Monthly Revenue Collection
+
+                </h5>
+
+                {% if total_payments %}
+
+                <div class="finance-chart">
+
+                    <canvas id="revenueChart"></canvas>
+
+                </div>
+
+                {% else %}
+
+                <p class="text-center py-5">
+
+                    No payments found for the selected filters.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYMENT METHOD CHART -->
+
+        <div class="col-lg-4">
+
+            <div class="finance-panel">
+
+                <h5 class="panel-heading">
+
+                    <i class="bi bi-pie-chart-fill text-primary me-2"></i>
+
+                    Payment Methods
+
+                </h5>
+
+                {% if total_payments %}
+
+                <div class="finance-chart">
+
+                    <canvas id="methodChart"></canvas>
+
+                </div>
+
+                {% else %}
+
+                <p class="text-center py-5">
+
+                    No payment data available.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BILL STATUS & METHOD SUMMARY -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-5">
+
+            <div class="finance-panel">
+
+                <h5 class="panel-heading">
+
+                    <i class="bi bi-pie-chart-fill text-primary me-2"></i>
+
+                    Bill Status Distribution
+
+                </h5>
+
+                {% if total_bills %}
+
+                <div class="finance-chart">
+
+                    <canvas id="billStatusChart"></canvas>
+
+                </div>
+
+                {% else %}
+
+                <p class="text-center py-5">
+
+                    No bills found.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-7">
+
+            <div class="finance-panel">
+
+                <h5 class="panel-heading">
+
+                    <i class="bi bi-credit-card-fill text-success me-2"></i>
+
+                    Payment Method Summary
+
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover finance-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Payment Method</th>
+
+                                <th>Transactions</th>
+
+                                <th>Total Amount</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in method_records %}
+
+                            <tr>
+
+                                <td>{{ item.payment_method }}</td>
+
+                                <td>{{ item.count }}</td>
+
+                                <td class="text-success fw-bold">
+
+                                    ₹{{ item.total|floatformat:2 }}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="3"
+                                    class="text-center py-4">
+
+                                    No payment records.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr class="fw-bold">
+
+                                <td>Total</td>
+
+                                <td>{{ total_payments }}</td>
+
+                                <td>
+
+                                    ₹{{ total_collection|floatformat:2 }}
+
+                                </td>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BILL REPORT TABLE -->
+
+    <div class="finance-panel mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-receipt text-primary me-2"></i>
+
+                Bill Report Records
+
+            </h5>
+
+            <span class="badge bg-primary">
+
+                {{ total_bills }} Bills
+
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover finance-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Bill Number</th>
+
+                        <th>Patient</th>
+
+                        <th>Bill Date</th>
+
+                        <th>Total Amount</th>
+
+                        <th>Paid Amount</th>
+
+                        <th>Balance</th>
+
+                        <th>Status</th>
+
+                        <th class="no-print">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for bill in bills %}
+
+                    <tr>
+
+                        <td class="fw-bold text-primary">
+
+                            {{ bill.bill_number }}
+
+                        </td>
+
+                        <td>
+
+                            {{ bill.patient.name }}
+
+                            <br>
+
+                            <small class="text-secondary">
+
+                                {{ bill.patient.patient_id }}
+
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            {{ bill.bill_date|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            ₹{{ bill.total_amount|floatformat:2 }}
+
+                        </td>
+
+                        <td class="text-success">
+
+                            ₹{{ bill.paid_amount|floatformat:2 }}
+
+                        </td>
+
+                        <td class="text-danger">
+
+                            ₹{{ bill.balance_amount|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            {% if bill.payment_status == 'Paid' %}
+
+                            <span class="badge bg-success">
+
+                                Paid
+
+                            </span>
+
+                            {% elif bill.payment_status == 'Partial' %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                Partial
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-danger">
+
+                                {{ bill.payment_status }}
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="no-print">
+
+                            <a href="{% url 'bill_detail' bill.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-eye-fill"></i>
+
+                                View
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center py-5">
+
+                            No Bills Found
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT REPORT TABLE -->
+
+    <div class="finance-panel mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-cash-stack text-success me-2"></i>
+
+                Payment Transaction Records
+
+            </h5>
+
+            <span class="badge bg-success">
+
+                {{ total_payments }} Transactions
+
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover finance-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Payment ID</th>
+
+                        <th>Bill Number</th>
+
+                        <th>Patient</th>
+
+                        <th>Payment Date</th>
+
+                        <th>Method</th>
+
+                        <th>Reference</th>
+
+                        <th>Received By</th>
+
+                        <th>Amount</th>
+
+                        <th class="no-print">Receipt</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for payment in payments %}
+
+                    <tr>
+
+                        <td class="fw-bold text-primary">
+
+                            #{{ payment.pk }}
+
+                        </td>
+
+                        <td>
+
+                            {{ payment.bill.bill_number }}
+
+                        </td>
+
+                        <td>
+
+                            {{ payment.bill.patient.name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ payment.payment_date|date:"d M Y, h:i A" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ payment.payment_method }}
+
+                        </td>
+
+                        <td>
+
+                            {{ payment.reference_number|default:"-" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ payment.received_by.username|default:"Not Recorded" }}
+
+                        </td>
+
+                        <td class="text-success fw-bold">
+
+                            ₹{{ payment.amount|floatformat:2 }}
+
+                        </td>
+
+                        <td class="no-print">
+
+                            <a href="{% url 'payment_receipt' payment.pk %}"
+                               class="btn btn-sm btn-outline-success">
+
+                                <i class="bi bi-receipt"></i>
+
+                                Receipt
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="9"
+                            class="text-center py-5">
+
+                            No Payment Transactions Found
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SAFE CHART DATA -->
+
+{{ month_labels|json_script:"month-labels" }}
+
+{{ month_values|json_script:"month-values" }}
+
+{{ method_labels|json_script:"method-labels" }}
+
+{{ method_values|json_script:"method-values" }}
+
+{{ bill_status_labels|json_script:"bill-status-labels" }}
+
+{{ bill_status_values|json_script:"bill-status-values" }}
+
+
+<!-- CHART JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    if (typeof Chart === 'undefined') {
+
+        document.querySelectorAll('.finance-chart')
+            .forEach(box => {
+
+                box.textContent =
+                    'Charts unavailable. Check internet connection.';
+
+            });
+
+        return;
+
+    }
+
+    function getData(id) {
+
+        return JSON.parse(
+            document.getElementById(id).textContent
+        );
+
+    }
+
+    const textColor = getComputedStyle(
+        document.querySelector('.finance-panel')
+    ).color;
+
+
+    const currency = new Intl.NumberFormat('en-IN', {
+
+        style: 'currency',
+
+        currency: 'INR'
+
+    });
+
+
+    // ======================================
+    // MONTHLY REVENUE CHART
+    // ======================================
+
+    const revenueCanvas =
+        document.getElementById('revenueChart');
+
+    if (revenueCanvas) {
+
+        new Chart(revenueCanvas, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: getData('month-labels'),
+
+                datasets: [{
+
+                    label: 'Revenue Collection',
+
+                    data: getData('month-values'),
+
+                    backgroundColor: '#10b981',
+
+                    borderRadius: 10
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        labels: {
+
+                            color: textColor
+
+                        }
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: context =>
+                                currency.format(context.raw)
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            color: textColor,
+
+                            callback: value =>
+                                currency.format(value)
+
+                        }
+
+                    },
+
+                    x: {
+
+                        ticks: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ======================================
+    // PAYMENT METHOD CHART
+    // ======================================
+
+    const methodCanvas =
+        document.getElementById('methodChart');
+
+    if (methodCanvas) {
+
+        new Chart(methodCanvas, {
+
+            type: 'doughnut',
+
+            data: {
+
+                labels: getData('method-labels'),
+
+                datasets: [{
+
+                    data: getData('method-values'),
+
+                    backgroundColor: [
+
+                        '#10b981',
+
+                        '#2563eb',
+
+                        '#8b5cf6',
+
+                        '#f59e0b'
+
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: '65%',
+
+                plugins: {
+
+                    legend: {
+
+                        position: 'bottom',
+
+                        labels: {
+
+                            color: textColor
+
+                        }
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: context =>
+                                context.label + ': ' +
+                                currency.format(context.raw)
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ======================================
+    // BILL STATUS CHART
+    // ======================================
+
+    const statusCanvas =
+        document.getElementById('billStatusChart');
+
+    if (statusCanvas) {
+
+        new Chart(statusCanvas, {
+
+            type: 'doughnut',
+
+            data: {
+
+                labels: getData('bill-status-labels'),
+
+                datasets: [{
+
+                    data: getData('bill-status-values'),
+
+                    backgroundColor: [
+
+                        '#10b981',
+
+                        '#ef4444',
+
+                        '#f59e0b'
+
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: '65%',
+
+                plugins: {
+
+                    legend: {
+
+                        position: 'bottom',
+
+                        labels: {
+
+                            color: textColor
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

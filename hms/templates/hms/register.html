@@ -1,0 +1,761 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | MediCare 3D</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'hms/css/style.css' %}">
+
+    <style>
+
+        body.register-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(
+                135deg, #071d49, #174bb5, #14b8a6
+            );
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+
+        .bubble {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255,255,255,.08);
+            pointer-events: none;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bubble-one {
+            width: 350px;
+            height: 350px;
+            top: -100px;
+            left: -100px;
+        }
+
+        .bubble-two {
+            width: 300px;
+            height: 300px;
+            bottom: -100px;
+            right: -80px;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Main Container */
+
+        .register-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-radius: 30px;
+            overflow: hidden;
+            background: rgba(255,255,255,.12);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,.25);
+            box-shadow: 0 35px 90px rgba(0,0,0,.25);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Left Side */
+
+        .register-visual {
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+
+        .medical-scene {
+            width: 100%;
+            height: 280px;
+            position: relative;
+            display: grid;
+            place-items: center;
+            perspective: 1000px;
+        }
+
+        .medical-cube {
+            width: 160px;
+            height: 160px;
+            border-radius: 40px;
+            background: linear-gradient(
+                145deg, #ffffff, #bfdbfe
+            );
+            color: #2563eb;
+            display: grid;
+            place-items: center;
+            font-size: 80px;
+            box-shadow:
+                0 15px 0 #93c5fd,
+                0 25px 0 #3b82f6,
+                0 40px 60px rgba(0,0,0,.25);
+
+            animation: cubeFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes cubeFloat {
+            0%, 100% {
+                transform: translateY(0) rotate(-8deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(8deg);
+            }
+        }
+
+        .floating-icon {
+            position: absolute;
+            width: 65px;
+            height: 65px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.18);
+            border: 1px solid rgba(255,255,255,.3);
+            display: grid;
+            place-items: center;
+            font-size: 30px;
+            box-shadow: 0 12px 25px rgba(0,0,0,.15);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .icon-one {
+            top: 15px;
+            left: 5%;
+        }
+
+        .icon-two {
+            top: 25px;
+            right: 5%;
+            animation-delay: 1s;
+        }
+
+        .icon-three {
+            bottom: 15px;
+            left: 8%;
+            animation-delay: 2s;
+        }
+
+        .icon-four {
+            bottom: 10px;
+            right: 8%;
+            animation-delay: 3s;
+        }
+
+        .register-visual h1 {
+            font-size: 38px;
+            font-weight: 800;
+            margin-top: 25px;
+        }
+
+        .register-visual p {
+            color: #dbeafe;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .feature-tags {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .feature-tags span {
+            padding: 8px 14px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.12);
+            font-size: 12px;
+        }
+
+        /* Right Side */
+
+        .register-panel {
+            background: var(--surface);
+            color: var(--text);
+            padding: 45px;
+        }
+
+        .register-logo {
+            width: 60px;
+            height: 60px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: linear-gradient(
+                145deg, #60a5fa, #2563eb
+            );
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 6px 0 #1d4ed8;
+            margin-bottom: 25px;
+        }
+
+        .register-panel h2 {
+            font-weight: 800;
+            font-size: 32px;
+        }
+
+        .register-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .register-input {
+            position: relative;
+        }
+
+        .register-input > i {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        .register-input input {
+            width: 100%;
+            padding: 14px 45px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--background);
+            color: var(--text);
+            outline: none;
+            transition: .3s;
+        }
+
+        .register-input input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        /* Password Strength */
+
+        .strength-track {
+            height: 6px;
+            border-radius: 10px;
+            background: var(--border);
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        #strengthBar {
+            height: 100%;
+            width: 0;
+            border-radius: 10px;
+            transition: .3s;
+        }
+
+        #strengthText {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        /* Register Button */
+
+        .btn-register {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 13px;
+            color: white;
+            font-weight: 600;
+            background: linear-gradient(
+                135deg, #2563eb, #1d4ed8
+            );
+            box-shadow: 0 6px 0 #1e40af;
+            transition: .25s;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #1e40af;
+        }
+
+        .btn-register:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1e40af;
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .login-text a {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 25px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 768px) {
+
+            .register-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .register-visual {
+                display: none;
+            }
+
+            .register-panel {
+                padding: 30px 25px;
+            }
+
+            body.register-page {
+                padding: 15px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body class="register-page">
+
+    <div class="bubble bubble-one"></div>
+    <div class="bubble bubble-two"></div>
+
+    <div class="register-wrapper">
+
+        <!-- Left Side: 3D Design -->
+
+        <section class="register-visual">
+
+            <div class="medical-scene" aria-hidden="true">
+
+                <div class="floating-icon icon-one">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+
+                <div class="floating-icon icon-two">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div class="medical-cube">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+
+                <div class="floating-icon icon-three">
+                    <i class="bi bi-hospital"></i>
+                </div>
+
+                <div class="floating-icon icon-four">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+
+            </div>
+
+            <h1>Join MediCare 3D</h1>
+
+            <p>
+                Create your account and experience
+                a modern digital hospital management platform.
+            </p>
+
+            <div class="feature-tags">
+
+                <span>
+                    <i class="bi bi-people"></i>
+                    Patient Management
+                </span>
+
+                <span>
+                    <i class="bi bi-calendar-check"></i>
+                    Smart Booking
+                </span>
+
+                <span>
+                    <i class="bi bi-hospital"></i>
+                    Healthcare
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- Right Side: Registration Form -->
+
+        <section class="register-panel">
+
+            <div class="register-logo">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+
+            <h2>Create Account</h2>
+
+            <p class="register-subtitle">
+                Get started with MediCare 3D.
+            </p>
+
+            {% for message in messages %}
+
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+            <form method="POST" id="registerForm">
+
+                {% csrf_token %}
+
+                <!-- Username -->
+
+                <div class="mb-3">
+
+                    <label for="username" class="form-label">
+                        Username
+                    </label>
+
+                    <div class="register-input">
+
+                        <i class="bi bi-person"></i>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter username"
+                            autocomplete="username"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Email -->
+
+                <div class="mb-3">
+
+                    <label for="email" class="form-label">
+                        Email Address
+                    </label>
+
+                    <div class="register-input">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter email address"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Password -->
+
+                <div class="mb-3">
+
+                    <label for="password" class="form-label">
+                        Password
+                    </label>
+
+                    <div class="register-input">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="passwordToggle"
+                            aria-label="Show password"
+                        >
+                            <i class="bi bi-eye"></i>
+                        </button>
+
+                    </div>
+
+                    <div class="strength-track">
+                        <div id="strengthBar"></div>
+                    </div>
+
+                    <div id="strengthText">
+                        Use at least 8 characters.
+                    </div>
+
+                </div>
+
+                <!-- Confirm Password -->
+
+                <div class="mb-4">
+
+                    <label for="confirmPassword" class="form-label">
+                        Confirm Password
+                    </label>
+
+                    <div class="register-input">
+
+                        <i class="bi bi-shield-lock"></i>
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirm_password"
+                            placeholder="Confirm password"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+                    <small id="passwordError"
+                           class="text-danger"
+                           aria-live="polite">
+                    </small>
+
+                </div>
+
+                <button type="submit" class="btn-register">
+
+                    Create Account
+
+                    <i class="bi bi-arrow-right ms-2"></i>
+
+                </button>
+
+            </form>
+
+            <div class="login-text">
+
+                Already have an account?
+
+                <a href="{% url 'login' %}">
+                    Sign In
+                </a>
+
+            </div>
+
+            <div class="register-footer">
+
+                <i class="bi bi-heart-pulse"></i>
+
+                MediCare 3D | Hospital Management System
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script>
+
+        const password =
+            document.getElementById("password");
+
+        const confirmPassword =
+            document.getElementById("confirmPassword");
+
+        const passwordToggle =
+            document.getElementById("passwordToggle");
+
+        const strengthBar =
+            document.getElementById("strengthBar");
+
+        const strengthText =
+            document.getElementById("strengthText");
+
+        const passwordError =
+            document.getElementById("passwordError");
+
+        const registerForm =
+            document.getElementById("registerForm");
+
+
+        // Show / Hide Password
+
+        passwordToggle.addEventListener("click", function () {
+
+            const hidden = password.type === "password";
+
+            password.type = hidden ? "text" : "password";
+
+            this.innerHTML = hidden
+                ? '<i class="bi bi-eye-slash"></i>'
+                : '<i class="bi bi-eye"></i>';
+
+            this.setAttribute(
+                "aria-label",
+                hidden ? "Hide password" : "Show password"
+            );
+
+        });
+
+
+        // Password Strength Indicator
+
+        password.addEventListener("input", function () {
+
+            const value = password.value;
+
+            let strength = 0;
+
+            if (value.length >= 8) strength++;
+
+            if (value.length >= 12) strength++;
+
+            if (/[A-Z]/.test(value) &&
+                /[a-z]/.test(value)) strength++;
+
+            if (/[0-9]/.test(value)) strength++;
+
+            if (/[^A-Za-z0-9]/.test(value)) strength++;
+
+            const colors = [
+                "#ef4444",
+                "#ef4444",
+                "#f97316",
+                "#eab308",
+                "#22c55e",
+                "#15803d"
+            ];
+
+            const labels = [
+                "Very Weak",
+                "Weak",
+                "Fair",
+                "Medium",
+                "Good",
+                "Strong"
+            ];
+
+            strengthBar.style.width =
+                (strength * 20) + "%";
+
+            strengthBar.style.background =
+                colors[strength];
+
+            strengthText.textContent = value
+                ? labels[strength]
+                : "Use at least 8 characters.";
+
+            checkPasswords();
+
+        });
+
+
+        // Confirm Password Validation
+
+        function checkPasswords() {
+
+            const mismatch =
+                password.value !== confirmPassword.value;
+
+            confirmPassword.setCustomValidity(
+                mismatch ? "Passwords do not match." : ""
+            );
+
+            passwordError.textContent =
+                mismatch && confirmPassword.value
+                ? "Passwords do not match."
+                : "";
+
+            return !mismatch;
+
+        }
+
+        confirmPassword.addEventListener(
+            "input",
+            checkPasswords
+        );
+
+        registerForm.addEventListener("submit", function (e) {
+
+            if (!checkPasswords()) {
+
+                e.preventDefault();
+
+                confirmPassword.reportValidity();
+
+            }
+
+        });
+
+    </script>
+
+    <script src="{% static 'hms/js/main.js' %}"></script>
+
+</body>
+</html>

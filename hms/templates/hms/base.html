@@ -1,0 +1,605 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}MediCare 3D{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{% static 'hms/css/style.css' %}">
+
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+
+{% with role=user.profile.role current_url=request.resolver_match.url_name %}
+
+<!-- ========================================== -->
+<!-- SIDEBAR -->
+<!-- ========================================== -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+
+        <div class="logo-icon">
+
+            <i class="bi bi-heart-pulse-fill"></i>
+
+        </div>
+
+        <h4>MediCare 3D</h4>
+
+        <small>Smart Hospital Management</small>
+
+    </div>
+
+    <nav>
+
+        <!-- OVERVIEW -->
+
+        <div class="nav-section">OVERVIEW</div>
+
+        <a href="{% url 'dashboard' %}"
+           class="nav-link {% if current_url == 'dashboard' or current_url == 'doctor_dashboard' or current_url == 'receptionist_dashboard' or current_url == 'patient_dashboard' %}active{% endif %}">
+
+            <i class="bi bi-grid-fill"></i>
+
+            Dashboard
+
+        </a>
+
+
+        <!-- ========================================== -->
+        <!-- ADMIN AND RECEPTIONIST MENU -->
+        <!-- ========================================== -->
+
+        {% if user.is_superuser or role == 'Receptionist' %}
+
+        <div class="nav-section">
+
+            HOSPITAL MANAGEMENT
+
+        </div>
+
+
+        <!-- PATIENTS -->
+
+        <a href="{% url 'patient_list' %}"
+           class="nav-link {% if current_url == 'patient_list' or current_url == 'patient_add' or current_url == 'patient_edit' or current_url == 'patient_detail' or current_url == 'patient_delete' %}active{% endif %}">
+
+            <i class="bi bi-people-fill"></i>
+
+            Patients
+
+        </a>
+
+
+        <!-- LINK PATIENT ACCOUNT -->
+
+        <a href="{% url 'patient_link_account' %}"
+           class="nav-link {% if current_url == 'patient_link_account' %}active{% endif %}">
+
+            <i class="bi bi-person-check-fill"></i>
+
+            Link Patient Account
+
+        </a>
+
+
+        <!-- DOCTORS -->
+
+        <a href="{% url 'doctor_list' %}"
+           class="nav-link {% if current_url == 'doctor_list' or current_url == 'doctor_add' or current_url == 'doctor_edit' or current_url == 'doctor_detail' or current_url == 'doctor_delete' %}active{% endif %}">
+
+            <i class="bi bi-person-badge-fill"></i>
+
+            Doctors
+
+        </a>
+
+
+        <!-- ========================================== -->
+        <!-- ADMIN ONLY MENU -->
+        <!-- ========================================== -->
+
+        {% if user.is_superuser %}
+
+
+        <!-- RECEPTIONISTS -->
+
+        <a href="{% url 'receptionist_list' %}"
+           class="nav-link {% if current_url == 'receptionist_list' or current_url == 'receptionist_add' or current_url == 'receptionist_edit' or current_url == 'receptionist_delete' %}active{% endif %}">
+
+            <i class="bi bi-person-workspace"></i>
+
+            Receptionists
+
+        </a>
+
+
+        <!-- STAFF ACCOUNTS -->
+
+        <a href="{% url 'staff_account_create' %}"
+           class="nav-link {% if current_url == 'staff_account_create' %}active{% endif %}">
+
+            <i class="bi bi-person-fill-add"></i>
+
+            Staff Accounts
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- APPOINTMENTS -->
+
+        <a href="{% url 'appointment_list' %}"
+           class="nav-link {% if 'appointment' in current_url %}active{% endif %}">
+
+            <i class="bi bi-calendar2-check-fill"></i>
+
+            Appointments
+
+        </a>
+
+
+        <!-- ========================================== -->
+        <!-- FINANCE MANAGEMENT -->
+        <!-- ========================================== -->
+
+        <div class="nav-section">
+
+            FINANCE MANAGEMENT
+
+        </div>
+
+
+        <!-- BILLING DASHBOARD -->
+
+        <a href="{% url 'billing_dashboard' %}"
+           class="nav-link {% if current_url == 'billing_dashboard' %}active{% endif %}">
+
+            <i class="bi bi-bar-chart-fill"></i>
+
+            Billing Dashboard
+
+        </a>
+
+
+        <!-- BILLING MANAGEMENT -->
+
+        <a href="{% url 'bill_list' %}"
+           class="nav-link {% if current_url == 'bill_list' or current_url == 'bill_add' or current_url == 'bill_detail' or current_url == 'bill_edit' or current_url == 'bill_delete' or current_url == 'payment_add' or current_url == 'payment_receipt' %}active{% endif %}">
+
+            <i class="bi bi-wallet2"></i>
+
+            Billing
+
+        </a>
+
+
+        <!-- ========================================== -->
+        <!-- DOCTOR MENU -->
+        <!-- ========================================== -->
+
+        {% elif role == 'Doctor' %}
+
+        <div class="nav-section">
+
+            DOCTOR SERVICES
+
+        </div>
+
+
+        <!-- DOCTOR PROFILE -->
+
+        {% if user.doctor %}
+
+        <a href="{% url 'doctor_detail' user.doctor.pk %}"
+           class="nav-link {% if current_url == 'doctor_detail' %}active{% endif %}">
+
+            <i class="bi bi-person-circle"></i>
+
+            My Profile
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- DOCTOR APPOINTMENTS -->
+
+        <a href="{% url 'appointment_list' %}"
+           class="nav-link {% if 'appointment' in current_url %}active{% endif %}">
+
+            <i class="bi bi-calendar2-check-fill"></i>
+
+            My Appointments
+
+        </a>
+
+
+        <!-- MY PATIENTS -->
+
+        <a href="{% url 'doctor_patients' %}"
+           class="nav-link {% if current_url == 'doctor_patients' or current_url == 'doctor_patient_detail' %}active{% endif %}">
+
+            <i class="bi bi-people-fill"></i>
+
+            My Patients
+
+        </a>
+
+
+        <!-- MY CONSULTATIONS -->
+
+        <a href="{% url 'consultation_list' %}"
+           class="nav-link {% if 'consultation' in current_url %}active{% endif %}">
+
+            <i class="bi bi-clipboard2-pulse-fill"></i>
+
+            My Consultations
+
+        </a>
+
+
+        <!-- MY PRESCRIPTIONS -->
+
+        <a href="{% url 'prescription_list' %}"
+           class="nav-link {% if 'prescription' in current_url %}active{% endif %}">
+
+            <i class="bi bi-file-earmark-medical-fill"></i>
+
+            My Prescriptions
+
+        </a>
+
+
+        <!-- ========================================== -->
+        <!-- PATIENT MENU -->
+        <!-- ========================================== -->
+
+        {% elif role == 'Patient' %}
+
+        <div class="nav-section">
+
+            PATIENT SERVICES
+
+        </div>
+
+
+        <!-- PATIENT PROFILE -->
+
+        {% if user.patient_profile %}
+
+        <a href="{% url 'patient_detail' user.patient_profile.pk %}"
+           class="nav-link {% if current_url == 'patient_detail' %}active{% endif %}">
+
+            <i class="bi bi-person-circle"></i>
+
+            My Profile
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- BOOK APPOINTMENT -->
+
+        <a href="{% url 'patient_book_appointment' %}"
+           class="nav-link {% if current_url == 'patient_book_appointment' %}active{% endif %}">
+
+            <i class="bi bi-calendar-plus-fill"></i>
+
+            Book Appointment
+
+        </a>
+
+
+        <!-- PATIENT APPOINTMENTS -->
+
+        <a href="{% url 'appointment_list' %}"
+           class="nav-link {% if 'appointment' in current_url and current_url != 'patient_book_appointment' %}active{% endif %}">
+
+            <i class="bi bi-calendar2-check-fill"></i>
+
+            My Appointments
+
+        </a>
+
+
+        <!-- PATIENT BILLS -->
+
+        <a href="{% url 'bill_list' %}"
+           class="nav-link {% if current_url == 'bill_list' or current_url == 'bill_detail' or current_url == 'payment_receipt' %}active{% endif %}">
+
+            <i class="bi bi-wallet2"></i>
+
+            My Bills
+
+        </a>
+
+
+        <!-- PATIENT PRESCRIPTIONS -->
+
+        <a href="{% url 'prescription_list' %}"
+           class="nav-link {% if 'prescription' in current_url %}active{% endif %}">
+
+            <i class="bi bi-file-earmark-medical-fill"></i>
+
+            My Prescriptions
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- ========================================== -->
+        <!-- REPORTS & ANALYTICS - ADMIN ONLY -->
+        <!-- ========================================== -->
+
+        {% if user.is_superuser %}
+
+        <div class="nav-section">
+
+            REPORTS & ANALYTICS
+
+        </div>
+
+        <a href="{% url 'reports_dashboard' %}"
+           class="nav-link {% if 'report' in current_url %}active{% endif %}">
+
+            <i class="bi bi-file-earmark-bar-graph-fill"></i>
+
+            Reports & Analytics
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- ========================================== -->
+        <!-- SYSTEM MENU -->
+        <!-- ========================================== -->
+
+        <div class="nav-section">
+
+            SYSTEM
+
+        </div>
+
+
+        <!-- ADMIN PANEL -->
+
+        {% if user.is_superuser %}
+
+        <a href="{% url 'admin:index' %}"
+           class="nav-link">
+
+            <i class="bi bi-gear-fill"></i>
+
+            Admin Panel
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- LOGOUT -->
+
+        <a href="{% url 'logout' %}"
+           class="nav-link logout-link">
+
+            <i class="bi bi-box-arrow-left"></i>
+
+            Logout
+
+        </a>
+
+    </nav>
+
+
+    <!-- SIDEBAR FOOTER -->
+
+    <div class="sidebar-footer">
+
+        <i class="bi bi-shield-check"></i>
+
+        MediCare Management
+
+    </div>
+
+</aside>
+
+
+<!-- ========================================== -->
+<!-- MAIN CONTENT -->
+<!-- ========================================== -->
+
+<main class="main-content">
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="d-flex align-items-center gap-3">
+
+
+            <!-- SIDEBAR TOGGLE -->
+
+            <button type="button"
+                    class="icon-button"
+                    id="menuToggle"
+                    aria-label="Toggle sidebar">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+
+            <!-- PAGE TITLE -->
+
+            <h5>
+
+                {% block page_title %}
+
+                    Dashboard
+
+                {% endblock %}
+
+            </h5>
+
+        </div>
+
+
+        <div class="d-flex align-items-center gap-3">
+
+
+            <!-- DARK / LIGHT MODE -->
+
+            <button type="button"
+                    class="icon-button"
+                    id="themeToggle"
+                    aria-label="Toggle theme">
+
+                <i class="bi bi-moon-stars-fill"></i>
+
+            </button>
+
+
+            <!-- USER PROFILE -->
+
+            <div class="profile-box">
+
+                <div class="avatar">
+
+                    {{ user.username|first|upper }}
+
+                </div>
+
+                <div>
+
+                    <strong>
+
+                        {{ user.username }}
+
+                    </strong>
+
+                    <small>
+
+                        {% if user.is_superuser %}
+
+                            Administrator
+
+                        {% elif role == 'Doctor' %}
+
+                            Doctor
+
+                        {% elif role == 'Receptionist' %}
+
+                            Receptionist
+
+                        {% elif role == 'Patient' %}
+
+                            Patient
+
+                        {% else %}
+
+                            User
+
+                        {% endif %}
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ========================================== -->
+    <!-- PAGE BODY -->
+    <!-- ========================================== -->
+
+    <div class="page-body">
+
+
+        <!-- DJANGO MESSAGES -->
+
+        <div class="messages-container">
+
+            {% for msg in messages %}
+
+            <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags }}{% endif %} alert-dismissible fade show shadow-sm">
+
+                {{ msg }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+
+                </button>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- PAGE CONTENT -->
+
+        {% block content %}
+
+        {% endblock %}
+
+    </div>
+
+</main>
+
+{% endwith %}
+
+{% else %}
+
+
+    <!-- LOGIN AND REGISTER CONTENT -->
+
+    {% block auth_content %}
+
+    {% endblock %}
+
+{% endif %}
+
+
+<!-- ========================================== -->
+<!-- JAVASCRIPT -->
+<!-- ========================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{% static 'hms/js/main.js' %}"></script>
+
+</body>
+
+</html>

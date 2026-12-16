@@ -1,0 +1,373 @@
+
+:root {
+    --primary: #2563eb;
+    --background: #eef3fb;
+    --surface: #ffffff;
+    --text: #172554;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --sidebar-width: 260px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    transition: 0.3s;
+}
+
+/* Sidebar */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: linear-gradient(160deg, #071d49, #123c85, #2563eb);
+    padding: 20px 15px;
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 10px 0 35px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s;
+}
+
+.sidebar-brand {
+    padding: 15px 10px 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.logo-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #60a5fa, #2563eb);
+    box-shadow: 0 8px 0 #1e40af,
+                0 15px 25px rgba(0,0,0,0.25);
+    margin-bottom: 20px;
+    animation: floating 4s ease-in-out infinite;
+}
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+.sidebar-brand h4 {
+    font-weight: 700;
+}
+
+.sidebar-brand small {
+    color: #bfdbfe;
+    font-size: 12px;
+}
+
+.nav-section {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #bfdbfe;
+    padding: 25px 12px 10px;
+}
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #dbeafe;
+    padding: 14px 15px;
+    margin-bottom: 7px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.sidebar .nav-link i {
+    font-size: 18px;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    transform: translateX(5px);
+}
+
+.logout-link:hover {
+    background: #dc2626 !important;
+}
+
+.sidebar-footer {
+    padding: 25px 12px;
+    color: #bfdbfe;
+    font-size: 12px;
+}
+
+/* Main Content */
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    transition: margin 0.3s;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 25px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.topbar h5 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.page-body {
+    padding: 28px;
+    animation: pageEnter 0.5s ease;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Navbar Buttons */
+
+.icon-button {
+    width: 43px;
+    height: 43px;
+    border: none;
+    border-radius: 12px;
+    background: #dbeafe;
+    color: #2563eb;
+    font-size: 20px;
+    transition: 0.3s;
+}
+
+.icon-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 15px rgba(37,99,235,0.2);
+}
+
+/* User Profile */
+
+.profile-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-box small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.avatar {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #60a5fa, #2563eb);
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 5px 0 #1d4ed8;
+}
+
+/* 3D Cards */
+
+.card,
+.stat-card,
+.form-card,
+.hms-table {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(37,99,235,0.08);
+    transition: 0.3s;
+}
+
+.stat-card {
+    padding: 25px;
+}
+
+.stat-card:hover,
+.card:hover {
+    transform: perspective(1000px)
+               rotateX(3deg)
+               translateY(-5px);
+
+    box-shadow: 0 20px 35px rgba(37,99,235,0.15);
+}
+
+.stat-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    font-size: 25px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Forms */
+
+.form-card {
+    padding: 28px;
+}
+
+.form-control,
+.form-select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+}
+
+/* Buttons */
+
+.btn {
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none;
+    box-shadow: 0 5px 12px rgba(37,99,235,0.2);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+/* Tables */
+
+.hms-table {
+    overflow: auto;
+}
+
+.table {
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    padding: 15px;
+}
+
+.table tbody td {
+    padding: 14px;
+}
+
+/* Notifications */
+
+.messages-container {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    width: min(350px, 90vw);
+    z-index: 9999;
+}
+
+/* Dark Mode */
+
+body.dark-mode {
+    --background: #0f172a;
+    --surface: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+}
+
+/* Sidebar Toggle */
+
+body.sidebar-hidden .sidebar {
+    transform: translateX(-100%);
+}
+
+body.sidebar-hidden .main-content {
+    margin-left: 0;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    body.sidebar-open .sidebar {
+        transform: translateX(0);
+    }
+
+    .page-body {
+        padding: 15px;
+    }
+
+    .topbar {
+        padding: 12px;
+    }
+
+    .profile-box > div:last-child {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

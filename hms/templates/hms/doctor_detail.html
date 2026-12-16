@@ -1,0 +1,1022 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}Doctor Profile | MediCare 3D{% endblock %}
+
+{% block page_title %}Doctor Profile{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* =====================================
+       3D DOCTOR PROFILE BANNER
+    ===================================== */
+
+    .doctor-profile-banner {
+        background: linear-gradient(
+            135deg, #071d49, #2563eb, #0d9488
+        );
+        color: white;
+        padding: 35px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .doctor-profile-avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 28px;
+        background: linear-gradient(
+            145deg, #ffffff, #bfdbfe
+        );
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-size: 48px;
+        font-weight: 800;
+        flex-shrink: 0;
+
+        box-shadow:
+            0 8px 0 #93c5fd,
+            0 15px 0 #3b82f6,
+            0 25px 35px rgba(0,0,0,.2);
+
+        animation: doctorFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes doctorFloat {
+
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-8px);
+        }
+
+    }
+
+    .doctor-profile-heading {
+        flex: 1;
+        min-width: 180px;
+        overflow-wrap: anywhere;
+    }
+
+    .doctor-profile-heading h2 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .doctor-profile-heading p {
+        color: #dbeafe;
+    }
+
+    .doctor-profile-tag {
+        display: inline-block;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.25);
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin: 3px;
+    }
+
+
+    /* =====================================
+       AVAILABILITY STATUS
+    ===================================== */
+
+    .doctor-available {
+        background: #dcfce7;
+        color: #15803d;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .doctor-unavailable {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+
+    /* =====================================
+       3D STATISTICS CARDS
+    ===================================== */
+
+    .doctor-stat-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        height: 100%;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+        transition: .3s;
+    }
+
+    .doctor-stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 15px 30px rgba(37,99,235,.15);
+    }
+
+    .doctor-stat-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .stat-blue {
+        background: #dbeafe;
+        color: #2563eb;
+        box-shadow: 0 4px 0 #93c5fd;
+    }
+
+    .stat-green {
+        background: #dcfce7;
+        color: #16a34a;
+        box-shadow: 0 4px 0 #86efac;
+    }
+
+    .stat-orange {
+        background: #fef3c7;
+        color: #d97706;
+        box-shadow: 0 4px 0 #fcd34d;
+    }
+
+    .stat-red {
+        background: #fee2e2;
+        color: #dc2626;
+        box-shadow: 0 4px 0 #fca5a5;
+    }
+
+    .doctor-stat-card h3 {
+        font-size: 27px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .doctor-stat-card small {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+
+    /* =====================================
+       DOCTOR INFORMATION CARDS
+    ===================================== */
+
+    .doctor-detail-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(37,99,235,.07);
+    }
+
+    .doctor-detail-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 17px;
+        font-weight: 700;
+        padding-bottom: 18px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .doctor-detail-title i {
+        color: #2563eb;
+        font-size: 22px;
+    }
+
+    .doctor-detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+        overflow-wrap: anywhere;
+    }
+
+    .doctor-detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .doctor-detail-item i {
+        color: #2563eb;
+        font-size: 18px;
+        width: 22px;
+        flex-shrink: 0;
+    }
+
+    .doctor-detail-item div {
+        min-width: 0;
+    }
+
+    .doctor-detail-item small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .doctor-detail-item strong {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+
+    /* =====================================
+       APPOINTMENT HISTORY TABLE
+    ===================================== */
+
+    .doctor-appointment-table {
+        width: 100%;
+        font-size: 13px;
+        margin-bottom: 0;
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text);
+        --bs-table-border-color: var(--border);
+    }
+
+    .doctor-appointment-table th {
+        background: var(--background);
+        color: var(--muted);
+        padding: 14px;
+        white-space: nowrap;
+    }
+
+    .doctor-appointment-table td {
+        padding: 15px 12px;
+        vertical-align: middle;
+    }
+
+
+    /* =====================================
+       APPOINTMENT STATUS
+    ===================================== */
+
+    .doctor-appt-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .appt-completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .appt-scheduled {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .appt-cancelled {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .appt-no-show {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+
+    /* =====================================
+       QUICK ACTION BUTTONS
+    ===================================== */
+
+    .doctor-quick-action {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 13px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: white;
+        transition: .3s;
+    }
+
+    .doctor-quick-action:hover {
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .quick-blue {
+        background: #2563eb;
+        box-shadow: 0 4px 0 #1e40af;
+    }
+
+    .quick-green {
+        background: #0d9488;
+        box-shadow: 0 4px 0 #0f766e;
+    }
+
+    .quick-purple {
+        background: #7c3aed;
+        box-shadow: 0 4px 0 #5b21b6;
+    }
+
+
+    /* =====================================
+       EMPTY STATE
+    ===================================== */
+
+    .doctor-empty-state {
+        padding: 40px 15px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .doctor-empty-state i {
+        display: block;
+        color: #93c5fd;
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+
+    /* =====================================
+       RESPONSIVE DESIGN
+    ===================================== */
+
+    @media (max-width: 768px) {
+
+        .doctor-profile-banner {
+            padding: 25px;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .doctor-profile-heading {
+            flex-basis: 100%;
+        }
+
+        .doctor-detail-card {
+            padding: 18px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .doctor-profile-avatar {
+            animation: none;
+        }
+
+        .doctor-stat-card,
+        .doctor-quick-action {
+            transition: none;
+        }
+
+    }
+
+</style>
+
+
+<!-- BACK BUTTON -->
+
+<div class="mb-4">
+
+    <a href="{% url 'doctor_list' %}"
+       class="btn btn-outline-primary">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Back to Doctors
+
+    </a>
+
+</div>
+
+
+<!-- =====================================
+     DOCTOR PROFILE BANNER
+===================================== -->
+
+<div class="doctor-profile-banner">
+
+    <div class="doctor-profile-avatar">
+
+        {{ doctor.name|first|upper }}
+
+    </div>
+
+    <div class="doctor-profile-heading">
+
+        <h2>Dr. {{ doctor.name }}</h2>
+
+        <p>
+            {{ doctor.qualification|default:"Not Provided" }}
+        </p>
+
+        <span class="doctor-profile-tag">
+
+            <i class="bi bi-heart-pulse me-1"></i>
+
+            {{ doctor.get_specialization_display }}
+
+        </span>
+
+        <span class="doctor-profile-tag">
+
+            <i class="bi bi-award me-1"></i>
+
+            {{ doctor.experience_years }} Years Experience
+
+        </span>
+
+        {% if doctor.available %}
+
+            <span class="doctor-available">
+
+                <i class="bi bi-check-circle me-1"></i>
+
+                Available
+
+            </span>
+
+        {% else %}
+
+            <span class="doctor-unavailable">
+
+                <i class="bi bi-x-circle me-1"></i>
+
+                Unavailable
+
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{% url 'doctor_edit' doctor.pk %}"
+       class="btn btn-light px-4 py-2">
+
+        <i class="bi bi-pencil-square me-2"></i>
+
+        Edit Profile
+
+    </a>
+
+</div>
+
+
+<!-- =====================================
+     APPOINTMENT STATISTICS
+===================================== -->
+
+<div class="row g-4 mb-4">
+
+    <!-- Total Appointments -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="doctor-stat-card">
+
+            <div class="doctor-stat-icon stat-blue">
+
+                <i class="bi bi-calendar-check"></i>
+
+            </div>
+
+            <div>
+
+                <h3>{{ total_appointments }}</h3>
+
+                <small>Total Appointments</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Completed Appointments -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="doctor-stat-card">
+
+            <div class="doctor-stat-icon stat-green">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h3>{{ completed_appointments }}</h3>
+
+                <small>Completed</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Scheduled Appointments -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="doctor-stat-card">
+
+            <div class="doctor-stat-icon stat-orange">
+
+                <i class="bi bi-clock-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h3>{{ scheduled_appointments }}</h3>
+
+                <small>Scheduled</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Cancelled Appointments -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="doctor-stat-card">
+
+            <div class="doctor-stat-icon stat-red">
+
+                <i class="bi bi-x-circle-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h3>{{ cancelled_appointments }}</h3>
+
+                <small>Cancelled</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================
+     MAIN PROFILE LAYOUT
+===================================== -->
+
+<div class="row g-4">
+
+    <!-- LEFT COLUMN -->
+
+    <div class="col-xl-4">
+
+        <!-- PROFESSIONAL INFORMATION -->
+
+        <div class="doctor-detail-card">
+
+            <div class="doctor-detail-title">
+
+                <i class="bi bi-person-badge-fill"></i>
+
+                Professional Information
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-person-fill"></i>
+
+                <div>
+
+                    <small>Doctor Name</small>
+
+                    <strong>Dr. {{ doctor.name }}</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-heart-pulse"></i>
+
+                <div>
+
+                    <small>Specialization</small>
+
+                    <strong>
+                        {{ doctor.get_specialization_display }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-mortarboard-fill"></i>
+
+                <div>
+
+                    <small>Qualification</small>
+
+                    <strong>
+                        {{ doctor.qualification|default:"Not Provided" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-award-fill"></i>
+
+                <div>
+
+                    <small>Experience</small>
+
+                    <strong>
+                        {{ doctor.experience_years }} Years
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-hospital"></i>
+
+                <div>
+
+                    <small>Department</small>
+
+                    <strong>
+                        {{ doctor.department.name|default:"Not Assigned" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-calendar-check"></i>
+
+                <div>
+
+                    <small>Registration Date</small>
+
+                    <strong>
+                        {{ doctor.created_at|date:"d M Y" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTACT INFORMATION -->
+
+        <div class="doctor-detail-card">
+
+            <div class="doctor-detail-title">
+
+                <i class="bi bi-telephone-fill"></i>
+
+                Contact Information
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-telephone"></i>
+
+                <div>
+
+                    <small>Phone Number</small>
+
+                    <strong>{{ doctor.phone }}</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="doctor-detail-item">
+
+                <i class="bi bi-envelope-fill"></i>
+
+                <div>
+
+                    <small>Email Address</small>
+
+                    <strong>{{ doctor.email }}</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <div class="doctor-detail-card">
+
+            <div class="doctor-detail-title">
+
+                <i class="bi bi-lightning-charge-fill"></i>
+
+                Quick Actions
+
+            </div>
+
+
+            <!-- Edit Doctor -->
+
+            <a href="{% url 'doctor_edit' doctor.pk %}"
+               class="doctor-quick-action quick-blue">
+
+                <i class="bi bi-pencil-square"></i>
+
+                Edit Doctor
+
+            </a>
+
+
+            <!-- Automatic Doctor Selection -->
+
+            {% if doctor.available %}
+
+                <a href="{% url 'appointment_add' %}?doctor={{ doctor.pk }}"
+                   class="doctor-quick-action quick-green">
+
+                    <i class="bi bi-calendar-plus"></i>
+
+                    Book Appointment
+
+                </a>
+
+            {% else %}
+
+                <div class="alert alert-warning">
+
+                    <i class="bi bi-exclamation-circle me-1"></i>
+
+                    This doctor is currently unavailable.
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- View All Appointments -->
+
+            <a href="{% url 'appointment_list' %}?q={{ doctor.name|urlencode }}"
+               class="doctor-quick-action quick-purple">
+
+                <i class="bi bi-calendar2-week"></i>
+
+                Search Appointments
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT COLUMN -->
+
+    <div class="col-xl-8">
+
+        <div class="doctor-detail-card">
+
+            <div class="doctor-detail-title">
+
+                <i class="bi bi-calendar2-check-fill"></i>
+
+                Appointment History
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table doctor-appointment-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Patient</th>
+
+                            <th>Date & Time</th>
+
+                            <th>Reason</th>
+
+                            <th>Status</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for a in appointments %}
+
+                            <tr>
+
+                                <!-- Patient -->
+
+                                <td>
+
+                                    <a href="{% url 'patient_detail' a.patient.pk %}"
+                                       class="text-decoration-none">
+
+                                        <strong>
+
+                                            {{ a.patient.name }}
+
+                                        </strong>
+
+                                    </a>
+
+                                    <div class="text-muted small">
+
+                                        {{ a.patient.patient_id }}
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Date and Time -->
+
+                                <td>
+
+                                    {{ a.appointment_date|date:"d M Y" }}
+
+                                    <div class="text-muted small">
+
+                                        {{ a.appointment_time|time:"h:i A" }}
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Reason -->
+
+                                <td>
+
+                                    {{ a.reason|default:"Not Provided"|truncatechars:35 }}
+
+                                </td>
+
+
+                                <!-- Status -->
+
+                                <td>
+
+                                    <span class="doctor-appt-status appt-{{ a.status|slugify }}">
+
+                                        {{ a.status }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Edit Appointment -->
+
+                                <td>
+
+                                    <a href="{% url 'appointment_edit' a.pk %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit Appointment"
+                                       aria-label="Edit Appointment">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="5">
+
+                                    <div class="doctor-empty-state">
+
+                                        <i class="bi bi-calendar-x"></i>
+
+                                        <h6>
+
+                                            No Appointments Found
+
+                                        </h6>
+
+                                        <p>
+
+                                            This doctor has no appointment
+                                            records yet.
+
+                                        </p>
+
+
+                                        {% if doctor.available %}
+
+                                            <a href="{% url 'appointment_add' %}?doctor={{ doctor.pk }}"
+                                               class="btn btn-primary">
+
+                                                <i class="bi bi-calendar-plus me-2"></i>
+
+                                                Book Appointment
+
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,66 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block page_title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+
+<div style="padding: 25px;">
+
+    <h2>Welcome, {{ request.user.username }}</h2>
+
+    <p>Welcome to MediCare Hospital Management System</p>
+
+    {% if patient %}
+
+        <div class="card p-4 mb-4">
+            <h3>Patient Information</h3>
+
+            <p>Name: {{ patient.name }}</p>
+            <p>Patient ID: {{ patient.patient_id }}</p>
+            <p>Email: {{ patient.email }}</p>
+            <p>Phone: {{ patient.phone }}</p>
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-warning">
+            Your patient profile is not linked yet.
+            Please contact the hospital receptionist.
+        </div>
+
+    {% endif %}
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="card p-4 mb-3">
+                <h4>Total Appointments</h4>
+                <h2>{{ total_appointments }}</h2>
+
+                <a href="{% url 'appointment_list' %}"
+                   class="btn btn-primary">
+                    View Appointments
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-4 mb-3">
+                <h4>Total Bills</h4>
+                <h2>{{ total_bills }}</h2>
+
+                <a href="{% url 'bill_list' %}"
+                   class="btn btn-success">
+                    View Bills
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

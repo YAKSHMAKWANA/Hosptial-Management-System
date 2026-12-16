@@ -1,0 +1,1168 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}{{ title }} | MediCare 3D{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* Appointment Form Banner */
+
+    .booking-banner {
+        background: linear-gradient(
+            135deg, #071d49, #2563eb, #0d9488
+        );
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .booking-banner h2 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .booking-banner p {
+        color: #dbeafe;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    /* 3D Calendar Icon */
+
+    .booking-icon {
+        width: 100px;
+        height: 100px;
+        margin: 15px;
+        border-radius: 25px;
+        background: linear-gradient(
+            145deg, #ffffff, #bfdbfe
+        );
+        color: #2563eb;
+        font-size: 50px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+
+        box-shadow:
+            0 10px 0 #93c5fd,
+            0 18px 0 #3b82f6,
+            0 30px 40px rgba(0,0,0,.2);
+
+        animation: bookingFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes bookingFloat {
+
+        0%, 100% {
+            transform: translateY(0) rotate(-5deg);
+        }
+
+        50% {
+            transform: translateY(-10px) rotate(5deg);
+        }
+
+    }
+
+    /* Main Form Card */
+
+    .booking-form-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 12px 35px rgba(37,99,235,.08);
+    }
+
+    /* Form Sections */
+
+    .booking-section {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: .3s;
+    }
+
+    .booking-section:hover {
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .booking-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 18px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .booking-section-heading h5 {
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .booking-section-heading small {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .booking-section-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .booking-blue {
+        background: #dbeafe;
+        color: #2563eb;
+        box-shadow: 0 4px 0 #93c5fd;
+    }
+
+    .booking-green {
+        background: #ccfbf1;
+        color: #0d9488;
+        box-shadow: 0 4px 0 #5eead4;
+    }
+
+    .booking-purple {
+        background: #ede9fe;
+        color: #7c3aed;
+        box-shadow: 0 4px 0 #c4b5fd;
+    }
+
+    /* Input Fields */
+
+    .booking-form-card .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .booking-form-card .form-control,
+    .booking-form-card .form-select {
+        background-color: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        min-height: 48px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: .25s;
+    }
+
+    .booking-form-card .form-control:focus,
+    .booking-form-card .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .booking-form-card textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .booking-form-card input::placeholder,
+    .booking-form-card textarea::placeholder {
+        color: var(--muted);
+    }
+
+    .required-star {
+        color: #ef4444;
+    }
+
+    .booking-help {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px;
+    }
+
+    /* Appointment Summary */
+
+    .booking-summary {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 25px;
+        color: var(--text);
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .booking-summary h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .summary-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+
+    .summary-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #dbeafe;
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .summary-item div:last-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-item small {
+        color: var(--muted);
+        display: block;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .summary-item strong {
+        font-size: 14px;
+    }
+
+    /* Status Preview */
+
+    .booking-status {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .booking-status-scheduled {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .booking-status-completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .booking-status-cancelled {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .booking-status-no-show {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    /* Validation Errors */
+
+    .booking-error {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    .booking-field-error {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    /* Action Buttons */
+
+    .booking-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .btn-save-booking {
+        border: none;
+        border-radius: 12px;
+        padding: 14px 28px;
+        background: linear-gradient(
+            135deg, #2563eb, #1d4ed8
+        );
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 5px 0 #1e40af;
+        transition: .25s;
+    }
+
+    .btn-save-booking:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 0 #1e40af;
+    }
+
+    .btn-save-booking:disabled {
+        opacity: .7;
+        cursor: wait;
+    }
+
+    .btn-cancel-booking {
+        background: var(--background);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 13px 25px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-cancel-booking:hover {
+        color: #2563eb;
+        border-color: #2563eb;
+    }
+
+    /* Responsive Design */
+
+    @media (max-width: 768px) {
+
+        .booking-icon {
+            display: none;
+        }
+
+        .booking-banner {
+            padding: 25px;
+        }
+
+        .booking-form-card {
+            padding: 15px;
+        }
+
+        .booking-section {
+            padding: 18px;
+        }
+
+        .booking-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-cancel-booking {
+            text-align: center;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .booking-icon {
+            animation: none;
+        }
+
+        .booking-section,
+        .btn-save-booking {
+            transition: none;
+        }
+
+    }
+
+</style>
+
+
+<!-- Appointment Banner -->
+
+<div class="booking-banner">
+
+    <div>
+
+        <h2>{{ title }}</h2>
+
+        <p>
+            Manage patient consultations and
+            schedule hospital appointments.
+        </p>
+
+    </div>
+
+    <div class="booking-icon" aria-hidden="true">
+
+        <i class="bi bi-calendar2-check-fill"></i>
+
+    </div>
+
+</div>
+
+
+<!-- Back Button -->
+
+<div class="mb-4">
+
+    <a href="{% url 'appointment_list' %}"
+       class="btn btn-outline-primary">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Back to Appointments
+
+    </a>
+
+</div>
+
+
+<div class="row g-4">
+
+    <!-- LEFT COLUMN: Appointment Form -->
+
+    <div class="col-xl-8">
+
+        <div class="booking-form-card">
+
+            <form method="POST" id="appointmentForm">
+
+                {% csrf_token %}
+
+                {% if form.errors %}
+
+                    <div class="booking-error" role="alert">
+
+                        <i class="bi bi-exclamation-circle me-2"></i>
+
+                        Please correct the errors below.
+
+                        {% for error in form.non_field_errors %}
+
+                            <div>{{ error }}</div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- SECTION 1: Patient & Doctor -->
+
+                <div class="booking-section">
+
+                    <div class="booking-section-heading">
+
+                        <div class="booking-section-icon booking-blue">
+
+                            <i class="bi bi-people-fill"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h5>Patient & Doctor</h5>
+
+                            <small>
+                                Select patient and consulting doctor
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-4">
+
+                        <!-- Patient Selection -->
+
+                        <div class="col-md-6">
+
+                            <label for="{{ form.patient.id_for_label }}"
+                                   class="form-label">
+
+                                Select Patient
+
+                                <span class="required-star">*</span>
+
+                            </label>
+
+                            {{ form.patient }}
+
+                            {% for error in form.patient.errors %}
+
+                                <div class="booking-field-error">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                            <div class="booking-help">
+
+                                <a href="{% url 'patient_add' %}"
+                                   target="_blank"
+                                   rel="noopener">
+
+                                    + Register New Patient
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Doctor Selection -->
+
+                        <div class="col-md-6">
+
+                            <label for="{{ form.doctor.id_for_label }}"
+                                   class="form-label">
+
+                                Select Doctor
+
+                                <span class="required-star">*</span>
+
+                            </label>
+
+                            {{ form.doctor }}
+
+                            {% for error in form.doctor.errors %}
+
+                                <div class="booking-field-error">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                            <div class="booking-help">
+
+                                <a href="{% url 'doctor_list' %}"
+                                   target="_blank"
+                                   rel="noopener">
+
+                                    View Registered Doctors
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SECTION 2: Date & Time -->
+
+                <div class="booking-section">
+
+                    <div class="booking-section-heading">
+
+                        <div class="booking-section-icon booking-green">
+
+                            <i class="bi bi-calendar-event-fill"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h5>Appointment Schedule</h5>
+
+                            <small>
+                                Select appointment date and time
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-4">
+
+                        <!-- Appointment Date -->
+
+                        <div class="col-md-6">
+
+                            <label for="{{ form.appointment_date.id_for_label }}"
+                                   class="form-label">
+
+                                Appointment Date
+
+                                <span class="required-star">*</span>
+
+                            </label>
+
+                            {{ form.appointment_date }}
+
+                            {% for error in form.appointment_date.errors %}
+
+                                <div class="booking-field-error">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <!-- Appointment Time -->
+
+                        <div class="col-md-6">
+
+                            <label for="{{ form.appointment_time.id_for_label }}"
+                                   class="form-label">
+
+                                Appointment Time
+
+                                <span class="required-star">*</span>
+
+                            </label>
+
+                            {{ form.appointment_time }}
+
+                            {% for error in form.appointment_time.errors %}
+
+                                <div class="booking-field-error">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SECTION 3: Appointment Information -->
+
+                <div class="booking-section">
+
+                    <div class="booking-section-heading">
+
+                        <div class="booking-section-icon booking-purple">
+
+                            <i class="bi bi-clipboard2-pulse-fill"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h5>Appointment Information</h5>
+
+                            <small>
+                                Consultation reason, status and notes
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-4">
+
+                        <!-- Appointment Reason -->
+
+                        <div class="col-12">
+
+                            <label for="{{ form.reason.id_for_label }}"
+                                   class="form-label">
+
+                                Reason for Visit
+
+                                {% if form.reason.field.required %}
+                                    <span class="required-star">*</span>
+                                {% endif %}
+
+                            </label>
+
+                            {{ form.reason }}
+
+                            {% for error in form.reason.errors %}
+
+                                <div class="booking-field-error">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <!-- Appointment Status -->
+
+                        <div class="col-md-6">
+
+                            <label for="{{ form.status.id_for_label }}"
+                                   class="form-label">
+
+                                Appointment Status
+
+                            </label>
+
+                            {{ form.status }}
+
+                            {% for error in form.status.errors %}
+
+                                <div class="booking-field-error">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <!-- Appointment Notes -->
+
+                        <div class="col-12">
+
+                            <label for="{{ form.notes.id_for_label }}"
+                                   class="form-label">
+
+                                Additional Notes
+
+                            </label>
+
+                            {{ form.notes }}
+
+                            {% for error in form.notes.errors %}
+
+                                <div class="booking-field-error">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Action Buttons -->
+
+                <div class="booking-actions">
+
+                    <a href="{% url 'appointment_list' %}"
+                       class="btn-cancel-booking">
+
+                        <i class="bi bi-x-circle me-2"></i>
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn-save-booking"
+                            id="saveAppointmentBtn">
+
+                        <i class="bi bi-calendar-check-fill me-2"></i>
+
+                        {% if form.instance.pk %}
+
+                            Update Appointment
+
+                        {% else %}
+
+                            Book Appointment
+
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT COLUMN: Live Appointment Summary -->
+
+    <div class="col-xl-4">
+
+        <div class="booking-summary">
+
+            <h5>
+
+                <i class="bi bi-clipboard-check text-primary me-2"></i>
+
+                Appointment Summary
+
+            </h5>
+
+
+            <!-- Patient Preview -->
+
+            <div class="summary-item">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-person-fill"></i>
+
+                </div>
+
+                <div>
+
+                    <small>Selected Patient</small>
+
+                    <strong id="summaryPatient">
+                        Not Selected
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Doctor Preview -->
+
+            <div class="summary-item">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-person-badge-fill"></i>
+
+                </div>
+
+                <div>
+
+                    <small>Consulting Doctor</small>
+
+                    <strong id="summaryDoctor">
+                        Not Selected
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Date Preview -->
+
+            <div class="summary-item">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-calendar-event"></i>
+
+                </div>
+
+                <div>
+
+                    <small>Appointment Date</small>
+
+                    <strong id="summaryDate">
+                        Not Selected
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Time Preview -->
+
+            <div class="summary-item">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-clock-fill"></i>
+
+                </div>
+
+                <div>
+
+                    <small>Appointment Time</small>
+
+                    <strong id="summaryTime">
+                        Not Selected
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Status Preview -->
+
+            <div class="summary-item">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-info-circle-fill"></i>
+
+                </div>
+
+                <div>
+
+                    <small>Appointment Status</small>
+
+                    <span id="summaryStatus"
+                          class="booking-status">
+
+                        Scheduled
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="booking-summary">
+
+            <h5>
+
+                <i class="bi bi-lightbulb text-primary me-2"></i>
+
+                Booking Information
+
+            </h5>
+
+            <p class="booking-help">
+
+                Please verify the selected patient,
+                doctor, date and time before booking.
+
+            </p>
+
+            <p class="booking-help mb-0">
+
+                The summary updates automatically
+                when you change appointment details.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JavaScript -->
+
+<script>
+
+    const patientField = document.getElementById(
+        "{{ form.patient.id_for_label }}"
+    );
+
+    const doctorField = document.getElementById(
+        "{{ form.doctor.id_for_label }}"
+    );
+
+    const dateField = document.getElementById(
+        "{{ form.appointment_date.id_for_label }}"
+    );
+
+    const timeField = document.getElementById(
+        "{{ form.appointment_time.id_for_label }}"
+    );
+
+    const statusField = document.getElementById(
+        "{{ form.status.id_for_label }}"
+    );
+
+
+    // Get selected dropdown text
+
+    function getSelectedText(field) {
+
+        if (!field || !field.value) {
+
+            return "Not Selected";
+
+        }
+
+        return field.options[field.selectedIndex].text;
+
+    }
+
+
+    // Live Appointment Summary
+
+    function updateSummary() {
+
+        document.getElementById(
+            "summaryPatient"
+        ).textContent = getSelectedText(patientField);
+
+
+        document.getElementById(
+            "summaryDoctor"
+        ).textContent = getSelectedText(doctorField);
+
+
+        // Format Appointment Date
+
+        let dateText = "Not Selected";
+
+        if (dateField && dateField.value) {
+
+            const date = new Date(
+                dateField.value + "T00:00:00"
+            );
+
+            dateText = date.toLocaleDateString(
+                "en-IN",
+                {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }
+            );
+
+        }
+
+        document.getElementById(
+            "summaryDate"
+        ).textContent = dateText;
+
+
+        // Format Appointment Time
+
+        let timeText = "Not Selected";
+
+        if (timeField && timeField.value) {
+
+            const [hours, minutes] =
+                timeField.value.split(":");
+
+            const hour = Number(hours);
+
+            const period = hour >= 12 ? "PM" : "AM";
+
+            const formattedHour = hour % 12 || 12;
+
+            timeText =
+                formattedHour + ":" + minutes + " " + period;
+
+        }
+
+        document.getElementById(
+            "summaryTime"
+        ).textContent = timeText;
+
+
+        // Update Appointment Status
+
+        const status = statusField
+            ? statusField.value
+            : "";
+
+        const summaryStatus =
+            document.getElementById("summaryStatus");
+
+        summaryStatus.textContent =
+            status || "Not Selected";
+
+        summaryStatus.className =
+            "booking-status booking-status-" +
+            status.toLowerCase().replace(/\s+/g, "-");
+
+    }
+
+
+    // Listen for input changes
+
+    [
+        patientField,
+        doctorField,
+        dateField,
+        timeField,
+        statusField
+
+    ].forEach(function (field) {
+
+        if (field) {
+
+            field.addEventListener(
+                "change",
+                updateSummary
+            );
+
+            field.addEventListener(
+                "input",
+                updateSummary
+            );
+
+        }
+
+    });
+
+
+    updateSummary();
+
+
+    // Save Button Loading Animation
+
+    const appointmentForm =
+        document.getElementById("appointmentForm");
+
+    const saveAppointmentBtn =
+        document.getElementById("saveAppointmentBtn");
+
+    const originalButtonContent =
+        saveAppointmentBtn.innerHTML;
+
+
+    appointmentForm.addEventListener(
+        "submit",
+        function () {
+
+            saveAppointmentBtn.disabled = true;
+
+            saveAppointmentBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"
+                      aria-hidden="true">
+                </span>
+                Saving Appointment...
+            `;
+
+        }
+    );
+
+
+    window.addEventListener("pageshow", function () {
+
+        saveAppointmentBtn.disabled = false;
+
+        saveAppointmentBtn.innerHTML =
+            originalButtonContent;
+
+        updateSummary();
+
+    });
+
+</script>
+
+{% endblock %}

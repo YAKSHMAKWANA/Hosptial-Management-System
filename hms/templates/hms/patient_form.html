@@ -1,0 +1,883 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}{{ title }} | MediCare 3D{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* Main Banner */
+
+    .form-banner {
+        background: linear-gradient(
+            135deg, #071d49, #2563eb, #0d9488
+        );
+        border-radius: 24px;
+        padding: 30px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .form-banner h2 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .form-banner p {
+        color: #dbeafe;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    /* 3D Icon */
+
+    .form-banner-icon {
+        width: 100px;
+        height: 100px;
+        margin: 15px;
+        border-radius: 25px;
+        background: linear-gradient(
+            145deg, #ffffff, #bfdbfe
+        );
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-size: 50px;
+        flex-shrink: 0;
+
+        box-shadow:
+            0 10px 0 #93c5fd,
+            0 18px 0 #3b82f6,
+            0 30px 40px rgba(0,0,0,.2);
+
+        animation: formFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes formFloat {
+
+        0%, 100% {
+            transform: translateY(0) rotate(-5deg);
+        }
+
+        50% {
+            transform: translateY(-12px) rotate(5deg);
+        }
+
+    }
+
+    /* Form Container */
+
+    .patient-form-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 12px 35px rgba(37,99,235,.08);
+    }
+
+    /* Form Sections */
+
+    .form-section {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: .3s;
+    }
+
+    .form-section:hover {
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .form-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .section-blue {
+        background: #dbeafe;
+        color: #2563eb;
+        box-shadow: 0 4px 0 #93c5fd;
+    }
+
+    .section-green {
+        background: #ccfbf1;
+        color: #0d9488;
+        box-shadow: 0 4px 0 #5eead4;
+    }
+
+    .section-purple {
+        background: #ede9fe;
+        color: #7c3aed;
+        box-shadow: 0 4px 0 #c4b5fd;
+    }
+
+    .form-section-heading h5 {
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .form-section-heading small {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    /* Form Fields */
+
+    .patient-form-card .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--text);
+    }
+
+    .required-star {
+        color: #ef4444;
+    }
+
+    .patient-form-card .form-control,
+    .patient-form-card .form-select {
+        background-color: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        min-height: 48px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: .25s;
+    }
+
+    .patient-form-card .form-control:focus,
+    .patient-form-card .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .patient-form-card textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .patient-form-card input::placeholder,
+    .patient-form-card textarea::placeholder {
+        color: var(--muted);
+    }
+
+    /* Validation Errors */
+
+    .field-error {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .form-error-box {
+        padding: 15px;
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    /* Patient ID */
+
+    .patient-id-box {
+        padding: 15px 20px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        font-weight: 600;
+    }
+
+    /* Form Buttons */
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding-top: 10px;
+    }
+
+    .btn-save-patient {
+        border: none;
+        border-radius: 12px;
+        padding: 14px 28px;
+        background: linear-gradient(
+            135deg, #2563eb, #1d4ed8
+        );
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 5px 0 #1e40af;
+        transition: .25s;
+    }
+
+    .btn-save-patient:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 0 #1e40af;
+    }
+
+    .btn-save-patient:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #1e40af;
+    }
+
+    .btn-cancel-patient {
+        padding: 13px 25px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--background);
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        transition: .25s;
+    }
+
+    .btn-cancel-patient:hover {
+        color: #2563eb;
+        border-color: #2563eb;
+    }
+
+    /* Information Note */
+
+    .form-note {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    /* Responsive Design */
+
+    @media (max-width: 768px) {
+
+        .form-banner {
+            padding: 25px;
+        }
+
+        .form-banner-icon {
+            display: none;
+        }
+
+        .patient-form-card {
+            padding: 15px;
+        }
+
+        .form-section {
+            padding: 18px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-cancel-patient {
+            text-align: center;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .form-banner-icon {
+            animation: none;
+        }
+
+        .form-section,
+        .btn-save-patient,
+        .btn-cancel-patient {
+            transition: none;
+        }
+
+    }
+
+</style>
+
+
+<!-- Welcome Banner -->
+
+<div class="form-banner">
+
+    <div>
+
+        <h2>
+
+            {% if patient %}
+                Update Patient Profile
+            {% else %}
+                Register New Patient
+            {% endif %}
+
+        </h2>
+
+        <p>
+
+            {% if patient %}
+                Update personal, contact and medical information.
+            {% else %}
+                Create a new patient record in the hospital system.
+            {% endif %}
+
+        </p>
+
+    </div>
+
+    <div class="form-banner-icon" aria-hidden="true">
+
+        {% if patient %}
+
+            <i class="bi bi-person-check-fill"></i>
+
+        {% else %}
+
+            <i class="bi bi-person-plus-fill"></i>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- Back Button -->
+
+<div class="mb-4">
+
+    <a href="{% url 'patient_list' %}"
+       class="btn btn-outline-primary">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Back to Patients
+
+    </a>
+
+</div>
+
+
+<!-- Main Patient Form -->
+
+<div class="patient-form-card">
+
+    {% if patient %}
+
+        <div class="patient-id-box">
+
+            <i class="bi bi-person-vcard me-2"></i>
+
+            Patient ID: {{ patient.patient_id }}
+
+        </div>
+
+    {% endif %}
+
+    <p class="form-note">
+
+        Fields marked with
+        <span class="required-star">*</span>
+        are required.
+
+    </p>
+
+    <form method="POST" id="patientForm">
+
+        {% csrf_token %}
+
+        {% if form.errors %}
+
+            <div class="form-error-box" role="alert">
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                Please correct the errors below.
+
+                {% for error in form.non_field_errors %}
+
+                    <div>{{ error }}</div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- SECTION 1: Personal Information -->
+
+        <div class="form-section">
+
+            <div class="form-section-heading">
+
+                <div class="section-icon section-blue">
+
+                    <i class="bi bi-person-fill"></i>
+
+                </div>
+
+                <div>
+
+                    <h5>Personal Information</h5>
+
+                    <small>Basic patient details</small>
+
+                </div>
+
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Full Name -->
+
+                <div class="col-md-6">
+
+                    <label for="{{ form.name.id_for_label }}"
+                           class="form-label">
+
+                        Full Name
+
+                        {% if form.name.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.name }}
+
+                    {% for error in form.name.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Age -->
+
+                <div class="col-md-3">
+
+                    <label for="{{ form.age.id_for_label }}"
+                           class="form-label">
+
+                        Age
+
+                        {% if form.age.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.age }}
+
+                    {% for error in form.age.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Gender -->
+
+                <div class="col-md-3">
+
+                    <label for="{{ form.gender.id_for_label }}"
+                           class="form-label">
+
+                        Gender
+
+                        {% if form.gender.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.gender }}
+
+                    {% for error in form.gender.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Blood Group -->
+
+                <div class="col-md-4">
+
+                    <label for="{{ form.blood_group.id_for_label }}"
+                           class="form-label">
+
+                        <i class="bi bi-droplet-fill text-danger me-1"></i>
+
+                        Blood Group
+
+                        {% if form.blood_group.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.blood_group }}
+
+                    {% for error in form.blood_group.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SECTION 2: Contact Information -->
+
+        <div class="form-section">
+
+            <div class="form-section-heading">
+
+                <div class="section-icon section-green">
+
+                    <i class="bi bi-telephone-fill"></i>
+
+                </div>
+
+                <div>
+
+                    <h5>Contact Information</h5>
+
+                    <small>Patient contact and address details</small>
+
+                </div>
+
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Phone -->
+
+                <div class="col-md-6">
+
+                    <label for="{{ form.phone.id_for_label }}"
+                           class="form-label">
+
+                        Phone Number
+
+                        {% if form.phone.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.phone }}
+
+                    {% for error in form.phone.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Email -->
+
+                <div class="col-md-6">
+
+                    <label for="{{ form.email.id_for_label }}"
+                           class="form-label">
+
+                        Email Address
+
+                        {% if form.email.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.email }}
+
+                    {% for error in form.email.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Address -->
+
+                <div class="col-12">
+
+                    <label for="{{ form.address.id_for_label }}"
+                           class="form-label">
+
+                        Residential Address
+
+                        {% if form.address.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.address }}
+
+                    {% for error in form.address.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Emergency Contact -->
+
+                <div class="col-md-6">
+
+                    <label for="{{ form.emergency_contact.id_for_label }}"
+                           class="form-label">
+
+                        <i class="bi bi-telephone-plus me-1"></i>
+
+                        Emergency Contact
+
+                        {% if form.emergency_contact.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.emergency_contact }}
+
+                    {% for error in form.emergency_contact.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SECTION 3: Medical Information -->
+
+        <div class="form-section">
+
+            <div class="form-section-heading">
+
+                <div class="section-icon section-purple">
+
+                    <i class="bi bi-heart-pulse-fill"></i>
+
+                </div>
+
+                <div>
+
+                    <h5>Medical Information</h5>
+
+                    <small>Patient medical history and allergies</small>
+
+                </div>
+
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Medical History -->
+
+                <div class="col-md-6">
+
+                    <label for="{{ form.medical_history.id_for_label }}"
+                           class="form-label">
+
+                        Medical History
+
+                        {% if form.medical_history.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.medical_history }}
+
+                    {% for error in form.medical_history.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Allergies -->
+
+                <div class="col-md-6">
+
+                    <label for="{{ form.allergies.id_for_label }}"
+                           class="form-label">
+
+                        Allergies
+
+                        {% if form.allergies.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ form.allergies }}
+
+                    {% for error in form.allergies.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Form Action Buttons -->
+
+        <div class="form-actions">
+
+            <a href="{% url 'patient_list' %}"
+               class="btn-cancel-patient">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn-save-patient"
+                    id="savePatientBtn">
+
+                <i class="bi bi-check-circle-fill me-2"></i>
+
+                {% if patient %}
+
+                    Update Patient
+
+                {% else %}
+
+                    Save Patient
+
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- JavaScript -->
+
+<script>
+
+    const patientForm =
+        document.getElementById("patientForm");
+
+    const savePatientBtn =
+        document.getElementById("savePatientBtn");
+
+    patientForm.addEventListener("submit", function () {
+
+        savePatientBtn.disabled = true;
+
+        savePatientBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true">
+            </span>
+            Saving Patient...
+        `;
+
+    });
+
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+
+            savePatientBtn.disabled = false;
+
+            savePatientBtn.innerHTML = `
+                <i class="bi bi-check-circle-fill me-2"></i>
+                {% if patient %}
+                    Update Patient
+                {% else %}
+                    Save Patient
+                {% endif %}
+            `;
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

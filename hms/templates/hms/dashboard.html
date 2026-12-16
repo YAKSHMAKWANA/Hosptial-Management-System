@@ -1,0 +1,1136 @@
+
+{% extends 'hms/base.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block title %}Dashboard | MediCare 3D{% endblock %}
+
+{% block page_title %}Hospital Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* Welcome Banner */
+
+    .welcome-banner {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(
+            120deg, #071d49, #2563eb, #0d9488
+        );
+        border-radius: 25px;
+        padding: 35px;
+        color: white;
+        min-height: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+        margin-bottom: 30px;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+        max-width: 65%;
+    }
+
+    .welcome-content h1 {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .welcome-content p {
+        color: #dbeafe;
+        font-size: 15px;
+        line-height: 1.8;
+    }
+
+    .date-tag {
+        display: inline-block;
+        padding: 8px 15px;
+        background: rgba(255,255,255,.15);
+        border-radius: 30px;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    /* 3D Hospital Illustration */
+
+    .hospital-scene {
+        position: relative;
+        width: 240px;
+        height: 190px;
+        display: grid;
+        place-items: center;
+        perspective: 1000px;
+    }
+
+    .hospital-3d {
+        width: 125px;
+        height: 125px;
+        border-radius: 30px;
+        background: linear-gradient(
+            145deg, #ffffff, #bfdbfe
+        );
+        color: #2563eb;
+        font-size: 65px;
+        display: grid;
+        place-items: center;
+        box-shadow:
+            0 12px 0 #93c5fd,
+            0 22px 0 #3b82f6,
+            0 35px 40px rgba(0,0,0,.25);
+        animation: hospitalFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes hospitalFloat {
+
+        0%, 100% {
+            transform: translateY(0) rotate(-7deg);
+        }
+
+        50% {
+            transform: translateY(-15px) rotate(7deg);
+        }
+
+    }
+
+    .floating-medical {
+        position: absolute;
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: rgba(255,255,255,.2);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        animation: hospitalFloat 5s ease-in-out infinite;
+    }
+
+    .medical-one {
+        top: 0;
+        left: 0;
+    }
+
+    .medical-two {
+        top: 10px;
+        right: 0;
+        animation-delay: 1s;
+    }
+
+    .medical-three {
+        bottom: 0;
+        left: 5px;
+        animation-delay: 2s;
+    }
+
+    /* Statistics Cards */
+
+    .dashboard-stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 23px;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 30px rgba(37,99,235,.08);
+        transition: .3s ease;
+    }
+
+    .dashboard-stat:hover {
+        transform: perspective(900px)
+                   rotateX(4deg)
+                   translateY(-7px);
+        box-shadow: 0 22px 40px rgba(37,99,235,.18);
+    }
+
+    .dashboard-stat::after {
+        content: "";
+        position: absolute;
+        right: -30px;
+        bottom: -35px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: .04;
+        pointer-events: none;
+    }
+
+    .dashboard-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        margin-bottom: 20px;
+        box-shadow: 0 6px 12px rgba(0,0,0,.1);
+    }
+
+    .icon-blue {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .icon-green {
+        background: #ccfbf1;
+        color: #0d9488;
+    }
+
+    .icon-purple {
+        background: #ede9fe;
+        color: #7c3aed;
+    }
+
+    .icon-orange {
+        background: #ffedd5;
+        color: #ea580c;
+    }
+
+    .icon-red {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .icon-cyan {
+        background: #cffafe;
+        color: #0891b2;
+    }
+
+    .dashboard-stat h2 {
+        font-size: 29px;
+        font-weight: 800;
+        margin-bottom: 7px;
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-stat p {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .stat-link {
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #2563eb;
+    }
+
+    /* Dashboard Panels */
+
+    .dashboard-panel {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 25px;
+        height: 100%;
+        box-shadow: 0 12px 30px rgba(37,99,235,.07);
+    }
+
+    .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .panel-heading h5 {
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 280px;
+    }
+
+    /* Quick Actions */
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 15px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--background);
+        color: var(--text);
+        text-decoration: none;
+        transition: .3s;
+        height: 100%;
+    }
+
+    .quick-action:hover {
+        transform: translateY(-4px);
+        color: #2563eb;
+        box-shadow: 0 8px 20px rgba(37,99,235,.12);
+    }
+
+    .quick-action i {
+        font-size: 24px;
+        color: #2563eb;
+    }
+
+    .quick-action strong {
+        font-size: 14px;
+    }
+
+    .quick-action small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    /* Patient Avatar */
+
+    .patient-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        background: #dbeafe;
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .patient-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .patient-row:last-child {
+        border-bottom: none;
+    }
+
+    .patient-row small {
+        color: var(--muted);
+    }
+
+    /* Appointment Status */
+
+    .appointment-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-cancelled {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: var(--muted);
+    }
+
+    .empty-state i {
+        font-size: 40px;
+        display: block;
+        margin-bottom: 15px;
+    }
+
+    @media (max-width: 768px) {
+
+        .welcome-banner {
+            padding: 25px;
+        }
+
+        .welcome-content {
+            max-width: 100%;
+        }
+
+        .welcome-content h1 {
+            font-size: 25px;
+        }
+
+        .hospital-scene {
+            display: none;
+        }
+
+        .dashboard-panel {
+            padding: 18px;
+        }
+
+    }
+
+</style>
+
+
+<!-- Welcome Banner -->
+
+<div class="welcome-banner">
+
+    <div class="welcome-content">
+
+        <div class="date-tag">
+
+            <i class="bi bi-calendar3 me-2"></i>
+
+            {{ today|date:"l, d F Y" }}
+
+        </div>
+
+        <h1>
+            Welcome Back, {{ user.username|title }}!
+        </h1>
+
+        <p>
+            Monitor hospital operations, manage patients,
+            schedule appointments and track financial
+            performance from your smart dashboard.
+        </p>
+
+        <a href="{% url 'appointment_add' %}"
+           class="btn btn-light px-4 py-2">
+
+            <i class="bi bi-calendar-plus me-2"></i>
+
+            New Appointment
+
+        </a>
+
+    </div>
+
+    <div class="hospital-scene" aria-hidden="true">
+
+        <div class="floating-medical medical-one">
+            <i class="bi bi-heart-pulse"></i>
+        </div>
+
+        <div class="floating-medical medical-two">
+            <i class="bi bi-capsule"></i>
+        </div>
+
+        <div class="hospital-3d">
+            <i class="bi bi-hospital-fill"></i>
+        </div>
+
+        <div class="floating-medical medical-three">
+            <i class="bi bi-clipboard2-pulse"></i>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Statistics Cards -->
+
+<div class="row g-4 mb-4">
+
+    <!-- Total Patients -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-icon icon-blue">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <h2 data-count="{{ total_patients|unlocalize }}">
+                {{ total_patients }}
+            </h2>
+
+            <p>Total Patients</p>
+
+            <a href="{% url 'patient_list' %}" class="stat-link">
+                View Patients
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Total Doctors -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-icon icon-green">
+                <i class="bi bi-person-badge-fill"></i>
+            </div>
+
+            <h2 data-count="{{ total_doctors|unlocalize }}">
+                {{ total_doctors }}
+            </h2>
+
+            <p>Total Doctors</p>
+
+            <a href="{% url 'doctor_list' %}" class="stat-link">
+                View Doctors
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Today's Appointments -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-icon icon-purple">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+
+            <h2 data-count="{{ today_appointments|unlocalize }}">
+                {{ today_appointments }}
+            </h2>
+
+            <p>Today's Appointments</p>
+
+            <a href="{% url 'appointment_list' %}" class="stat-link">
+                View Appointments
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Monthly Revenue -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-icon icon-orange">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <h2>
+                ₹{{ monthly_revenue|floatformat:2 }}
+            </h2>
+
+            <p>Monthly Revenue</p>
+
+            <a href="{% url 'bill_list' %}" class="stat-link">
+                View Billing
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Pending Bills -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-icon icon-red">
+                <i class="bi bi-receipt"></i>
+            </div>
+
+            <h2 data-count="{{ pending_bills|unlocalize }}">
+                {{ pending_bills }}
+            </h2>
+
+            <p>Pending Bills</p>
+
+            <a href="{% url 'bill_list' %}" class="stat-link">
+                Manage Bills
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Total Appointments -->
+
+    <div class="col-xl-4 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-icon icon-cyan">
+                <i class="bi bi-clipboard2-check-fill"></i>
+            </div>
+
+            <h2 data-count="{{ total_appointments|unlocalize }}">
+                {{ total_appointments }}
+            </h2>
+
+            <p>Total Appointments</p>
+
+            <a href="{% url 'appointment_list' %}" class="stat-link">
+                View All Bookings
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Quick Actions -->
+
+<div class="dashboard-panel mb-4">
+
+    <div class="panel-heading">
+        <h5>
+            <i class="bi bi-lightning-charge-fill me-2"></i>
+            Quick Actions
+        </h5>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-xl-3 col-md-6">
+
+            <a href="{% url 'patient_add' %}" class="quick-action">
+
+                <i class="bi bi-person-plus-fill"></i>
+
+                <div>
+                    <strong>Add Patient</strong>
+                    <small>Register new patient</small>
+                </div>
+
+            </a>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <a href="{% url 'doctor_add' %}" class="quick-action">
+
+                <i class="bi bi-person-badge"></i>
+
+                <div>
+                    <strong>Add Doctor</strong>
+                    <small>Manage medical staff</small>
+                </div>
+
+            </a>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <a href="{% url 'appointment_add' %}" class="quick-action">
+
+                <i class="bi bi-calendar-plus"></i>
+
+                <div>
+                    <strong>Book Appointment</strong>
+                    <small>Schedule consultation</small>
+                </div>
+
+            </a>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <a href="{% url 'bill_add' %}" class="quick-action">
+
+                <i class="bi bi-receipt-cutoff"></i>
+
+                <div>
+                    <strong>Create Bill</strong>
+                    <small>Generate patient bill</small>
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Charts -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-7">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-heading">
+                <h5>Hospital Overview</h5>
+                <i class="bi bi-bar-chart text-primary"></i>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="hospitalChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-5">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-heading">
+                <h5>Billing Overview</h5>
+                <i class="bi bi-pie-chart text-primary"></i>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="billingChart"></canvas>
+            </div>
+
+            <div id="billingEmpty"
+                 class="empty-state"
+                 hidden>
+
+                No billing records available.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Recent Patients and Appointments -->
+
+<div class="row g-4 mb-4">
+
+    <!-- Recent Patients -->
+
+    <div class="col-xl-4">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-heading">
+
+                <h5>Recent Patients</h5>
+
+                <a href="{% url 'patient_list' %}"
+                   class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+
+            </div>
+
+            {% for patient in recent_patients %}
+
+                <div class="patient-row">
+
+                    <div class="patient-avatar">
+                        {{ patient.name|first|upper }}
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <strong>{{ patient.name }}</strong>
+
+                        <br>
+
+                        <small>{{ patient.patient_id }}</small>
+
+                    </div>
+
+                    <a href="{% url 'patient_detail' patient.pk %}"
+                       class="btn btn-sm btn-outline-primary"
+                       aria-label="View patient">
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+
+                    <i class="bi bi-people"></i>
+
+                    No patients registered yet.
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Today's Appointments -->
+
+    <div class="col-xl-8">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-heading">
+
+                <h5>Today's Appointments</h5>
+
+                <a href="{% url 'appointment_list' %}"
+                   class="btn btn-sm btn-outline-primary">
+
+                    View All
+
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for appt in today_appt_list %}
+
+                            <tr>
+
+                                <td>
+                                    {{ appt.patient.name }}
+                                </td>
+
+                                <td>
+                                    {{ appt.doctor.name }}
+                                </td>
+
+                                <td>
+
+                                    <span class="appointment-status status-{{ appt.status|lower }}">
+
+                                        {{ appt.status }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{% url 'appointment_edit' appt.pk %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       aria-label="Edit appointment">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="4">
+
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-calendar-x"></i>
+
+                                        No appointments scheduled today.
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        if (typeof Chart === "undefined") return;
+
+        const patients = Number("{{ total_patients|default:0|unlocalize }}");
+
+        const doctors = Number("{{ total_doctors|default:0|unlocalize }}");
+
+        const appointments = Number("{{ total_appointments|default:0|unlocalize }}");
+
+        const paidBills = Number("{{ paid_bills|default:0|unlocalize }}");
+
+        const pendingBills = Number("{{ pending_bills|default:0|unlocalize }}");
+
+        const totalBills = Number("{{ total_bills|default:0|unlocalize }}");
+
+        const otherBills = Math.max(
+            0, totalBills - paidBills - pendingBills
+        );
+
+
+        // Hospital Overview Chart
+
+        const hospitalChart = new Chart(
+            document.getElementById("hospitalChart"),
+            {
+                type: "bar",
+
+                data: {
+
+                    labels: [
+                        "Patients",
+                        "Doctors",
+                        "Appointments"
+                    ],
+
+                    datasets: [{
+
+                        label: "Total Records",
+
+                        data: [
+                            patients,
+                            doctors,
+                            appointments
+                        ],
+
+                        backgroundColor: [
+                            "#2563eb",
+                            "#14b8a6",
+                            "#8b5cf6"
+                        ],
+
+                        borderRadius: 10,
+
+                        maxBarThickness: 65
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: {
+                        duration: 1200
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        },
+
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+
+        // Billing Overview Chart
+
+        let billingChart = null;
+
+        const billingCanvas =
+            document.getElementById("billingChart");
+
+        if (totalBills === 0) {
+
+            billingCanvas.parentElement.hidden = true;
+
+            document.getElementById("billingEmpty").hidden = false;
+
+        } else {
+
+            billingChart = new Chart(billingCanvas, {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+                        "Paid",
+                        "Pending",
+                        "Other"
+                    ],
+
+                    datasets: [{
+
+                        data: [
+                            paidBills,
+                            pendingBills,
+                            otherBills
+                        ],
+
+                        backgroundColor: [
+                            "#14b8a6",
+                            "#f59e0b",
+                            "#94a3b8"
+                        ],
+
+                        borderWidth: 0,
+
+                        hoverOffset: 10
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    cutout: "72%",
+
+                    plugins: {
+
+                        legend: {
+                            position: "bottom"
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+
+        // Dark Mode Chart Support
+
+        function updateChartTheme() {
+
+            const dark =
+                document.body.classList.contains("dark-mode");
+
+            const textColor = dark
+                ? "#cbd5e1"
+                : "#64748b";
+
+            const gridColor = dark
+                ? "#334155"
+                : "#e2e8f0";
+
+            hospitalChart.options.scales.x.ticks.color =
+                textColor;
+
+            hospitalChart.options.scales.y.ticks.color =
+                textColor;
+
+            hospitalChart.options.scales.y.grid.color =
+                gridColor;
+
+            hospitalChart.update("none");
+
+            if (billingChart) {
+
+                billingChart.options.plugins.legend.labels.color =
+                    textColor;
+
+                billingChart.update("none");
+
+            }
+
+        }
+
+        const themeObserver = new MutationObserver(
+            updateChartTheme
+        );
+
+        themeObserver.observe(document.body, {
+            attributes: true,
+            attributeFilter: ["class"]
+        });
+
+        updateChartTheme();
+
+    });
+
+</script>
+
+{% endblock %}

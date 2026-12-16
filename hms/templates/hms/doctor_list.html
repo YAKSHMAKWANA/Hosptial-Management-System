@@ -1,0 +1,746 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}Doctors | MediCare 3D{% endblock %}
+
+{% block page_title %}Doctor Management{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* Doctor Banner */
+
+    .doctor-banner {
+        background: linear-gradient(
+            135deg, #071d49, #2563eb, #0d9488
+        );
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .doctor-banner h2 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .doctor-banner p {
+        color: #dbeafe;
+        font-size: 14px;
+    }
+
+    /* 3D Doctor Icon */
+
+    .doctor-banner-icon {
+        width: 110px;
+        height: 110px;
+        border-radius: 28px;
+        margin: 15px;
+        background: linear-gradient(
+            145deg, #ffffff, #bfdbfe
+        );
+        color: #2563eb;
+        font-size: 55px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+
+        box-shadow:
+            0 10px 0 #93c5fd,
+            0 18px 0 #3b82f6,
+            0 30px 40px rgba(0,0,0,.2);
+
+        animation: doctorFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes doctorFloat {
+
+        0%, 100% {
+            transform: translateY(0) rotate(-5deg);
+        }
+
+        50% {
+            transform: translateY(-10px) rotate(5deg);
+        }
+
+    }
+
+    /* Search Toolbar */
+
+    .doctor-toolbar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        box-shadow: 0 8px 25px rgba(37,99,235,.06);
+    }
+
+    .doctor-search {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .doctor-search-input {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .doctor-search-input i {
+        position: absolute;
+        top: 50%;
+        left: 15px;
+        transform: translateY(-50%);
+        color: var(--muted);
+    }
+
+    .doctor-search-input input {
+        width: 100%;
+        padding: 13px 15px 13px 42px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--background);
+        color: var(--text);
+        outline: none;
+    }
+
+    .doctor-search-input input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37,99,235,.1);
+    }
+
+    .add-doctor-btn {
+        padding: 13px 22px;
+        border-radius: 12px;
+        background: linear-gradient(
+            135deg, #2563eb, #1d4ed8
+        );
+        color: white;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 5px 0 #1e40af;
+        transition: .3s;
+    }
+
+    .add-doctor-btn:hover {
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    /* Doctor Cards */
+
+    .doctor-card {
+        position: relative;
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 25px;
+        height: 100%;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(37,99,235,.08);
+        transition: .3s ease;
+    }
+
+    .doctor-card:hover {
+        transform: perspective(1000px)
+                   rotateX(3deg)
+                   translateY(-7px);
+
+        box-shadow: 0 20px 40px rgba(37,99,235,.15);
+    }
+
+    .doctor-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(
+            90deg, #2563eb, #14b8a6
+        );
+    }
+
+    /* Doctor Profile */
+
+    .doctor-profile {
+        text-align: center;
+        margin-bottom: 22px;
+    }
+
+    .doctor-avatar {
+        width: 85px;
+        height: 85px;
+        border-radius: 24px;
+        margin: 5px auto 20px;
+        background: linear-gradient(
+            145deg, #60a5fa, #2563eb
+        );
+        color: white;
+        font-size: 38px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+
+        box-shadow:
+            0 6px 0 #1d4ed8,
+            0 12px 20px rgba(37,99,235,.2);
+    }
+
+    .doctor-profile h5 {
+        font-weight: 750;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .doctor-qualification {
+        color: var(--muted);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .specialization-badge {
+        display: inline-block;
+        padding: 7px 15px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    /* Availability Status */
+
+    .doctor-status {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .available-status,
+    .unavailable-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .available-status {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .unavailable-status {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    /* Doctor Information */
+
+    .doctor-information {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .doctor-info-box {
+        background: var(--background);
+        border: 1px solid var(--border);
+        padding: 15px;
+        border-radius: 14px;
+        text-align: center;
+        min-width: 0;
+    }
+
+    .doctor-info-box i {
+        display: block;
+        color: #2563eb;
+        font-size: 22px;
+        margin-bottom: 8px;
+    }
+
+    .doctor-info-box strong {
+        display: block;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .doctor-info-box small {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    /* Contact Details */
+
+    .doctor-contact {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .doctor-contact i {
+        color: #2563eb;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .doctor-contact span {
+        min-width: 0;
+    }
+
+    /* Action Buttons */
+
+    .doctor-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .doctor-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .3s;
+    }
+
+    .doctor-edit {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .doctor-edit:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+    .doctor-delete {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .doctor-delete:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .doctor-action:hover {
+        transform: translateY(-3px);
+    }
+
+    /* Empty State */
+
+    .doctor-empty {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 60px 20px;
+        text-align: center;
+        color: var(--text);
+    }
+
+    .doctor-empty i {
+        font-size: 65px;
+        color: #2563eb;
+    }
+
+    .doctor-empty p {
+        color: var(--muted);
+    }
+
+    .doctor-count {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    /* Responsive Design */
+
+    @media (max-width: 768px) {
+
+        .doctor-banner {
+            padding: 25px;
+        }
+
+        .doctor-banner-icon {
+            display: none;
+        }
+
+        .doctor-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .add-doctor-btn {
+            text-align: center;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .doctor-banner-icon {
+            animation: none;
+        }
+
+        .doctor-card,
+        .doctor-action,
+        .add-doctor-btn {
+            transition: none;
+        }
+
+    }
+
+</style>
+
+
+<!-- Doctor Management Banner -->
+
+<div class="doctor-banner">
+
+    <div>
+
+        <h2>Doctor Management</h2>
+
+        <p>
+            Manage hospital doctors, specializations,
+            departments and availability.
+        </p>
+
+        <a href="{% url 'doctor_add' %}"
+           class="btn btn-light px-4 py-2">
+
+            <i class="bi bi-person-plus-fill me-2"></i>
+
+            Register New Doctor
+
+        </a>
+
+    </div>
+
+    <div class="doctor-banner-icon" aria-hidden="true">
+
+        <i class="bi bi-person-badge-fill"></i>
+
+    </div>
+
+</div>
+
+
+<!-- Search Toolbar -->
+
+<div class="doctor-toolbar">
+
+    <form method="GET" class="doctor-search">
+
+        <div class="doctor-search-input">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="text"
+                name="q"
+                value="{{ q }}"
+                placeholder="Search by name or specialization..."
+                aria-label="Search doctors"
+            >
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+
+            <i class="bi bi-search me-1"></i>
+
+            Search
+
+        </button>
+
+        {% if q %}
+
+            <a href="{% url 'doctor_list' %}"
+               class="btn btn-outline-secondary">
+
+                Reset
+
+            </a>
+
+        {% endif %}
+
+    </form>
+
+    <a href="{% url 'doctor_add' %}"
+       class="add-doctor-btn">
+
+        <i class="bi bi-person-plus me-2"></i>
+
+        Add Doctor
+
+    </a>
+
+</div>
+
+
+<!-- Doctor Count -->
+
+<div class="doctor-count">
+
+    <i class="bi bi-people-fill me-1"></i>
+
+    {% if q %}
+
+        {{ doctors|length }} doctor(s) found
+        for "{{ q }}"
+
+    {% else %}
+
+        Total Registered Doctors:
+
+        <strong>{{ doctors|length }}</strong>
+
+    {% endif %}
+
+</div>
+
+
+<!-- Doctor Cards -->
+
+<div class="row g-4">
+
+    {% for d in doctors %}
+
+        <div class="col-xl-4 col-md-6">
+
+            <div class="doctor-card">
+
+                <!-- Doctor Profile -->
+
+                <div class="doctor-profile">
+
+                    <div class="doctor-avatar">
+
+                        {{ d.name|first|upper }}
+
+                    </div>
+
+                    <h5>Dr. {{ d.name }}</h5>
+
+                    <div class="doctor-qualification">
+
+                        {{ d.qualification|default:"Qualification not recorded" }}
+
+                    </div>
+
+                    <span class="specialization-badge">
+
+                        <i class="bi bi-heart-pulse me-1"></i>
+
+                        {{ d.get_specialization_display }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- Availability -->
+
+                <div class="doctor-status">
+
+                    {% if d.available %}
+
+                        <span class="available-status">
+
+                            <span class="status-dot"></span>
+
+                            Available
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="unavailable-status">
+
+                            <span class="status-dot"></span>
+
+                            Unavailable
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Experience & Department -->
+
+                <div class="doctor-information">
+
+                    <div class="doctor-info-box">
+
+                        <i class="bi bi-award-fill"></i>
+
+                        <strong>
+
+                            {{ d.experience_years }} Years
+
+                        </strong>
+
+                        <small>Experience</small>
+
+                    </div>
+
+                    <div class="doctor-info-box">
+
+                        <i class="bi bi-hospital"></i>
+
+                        <strong>
+
+                            {{ d.department.name|default:"Not Assigned" }}
+
+                        </strong>
+
+                        <small>Department</small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Phone -->
+
+                <div class="doctor-contact">
+
+                    <i class="bi bi-telephone-fill"></i>
+
+                    <span>{{ d.phone }}</span>
+
+                </div>
+
+
+                <!-- Email -->
+
+                <div class="doctor-contact">
+
+                    <i class="bi bi-envelope-fill"></i>
+
+                    <span>{{ d.email }}</span>
+
+                </div>
+
+
+                <!-- Action Buttons -->
+
+                <div class="doctor-actions">
+
+                    <a href="{% url 'doctor_edit' d.pk %}"
+                       class="doctor-action doctor-edit">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        Edit
+
+                    </a>
+
+                    <a href="{% url 'doctor_delete' d.pk %}"
+                       class="doctor-action doctor-delete">
+
+                        <i class="bi bi-trash-fill"></i>
+
+                        Delete
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="col-12">
+
+            <div class="doctor-empty">
+
+                <i class="bi bi-person-badge"></i>
+
+                <h4 class="mt-3">
+
+                    No Doctors Found
+
+                </h4>
+
+                {% if q %}
+
+                    <p>No doctors match your search.</p>
+
+                    <a href="{% url 'doctor_list' %}"
+                       class="btn btn-outline-primary">
+
+                        Clear Search
+
+                    </a>
+
+                {% else %}
+
+                    <p>
+                        Register your first doctor
+                        to get started.
+                    </p>
+
+                    <a href="{% url 'doctor_add' %}"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-person-plus me-2"></i>
+
+                        Register Doctor
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

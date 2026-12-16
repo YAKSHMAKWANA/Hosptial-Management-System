@@ -1,0 +1,919 @@
+{% extends 'hms/base.html' %}
+
+{% block title %}Prescription Details | MediCare 3D{% endblock %}
+
+{% block page_title %}Prescription Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .rx-detail-banner {
+        background: linear-gradient(135deg, #071d49, #2563eb, #0d9488);
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 25px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .prescription-paper {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.1);
+    }
+
+    .hospital-header {
+        text-align: center;
+        border-bottom: 3px solid #2563eb;
+        padding-bottom: 25px;
+        margin-bottom: 25px;
+    }
+
+    .hospital-logo {
+        width: 75px;
+        height: 75px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-size: 38px;
+        margin: 0 auto 15px;
+        box-shadow: 0 6px 0 #1e40af;
+    }
+
+    .rx-heading {
+        font-weight: 800;
+        color: #2563eb;
+        letter-spacing: 2px;
+    }
+
+    .rx-detail-card {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+        height: 100%;
+    }
+
+    .rx-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .rx-info-row:last-child {
+        border-bottom: none;
+    }
+
+    .rx-label {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .rx-value {
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .rx-section-title {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .rx-symbol {
+        font-size: 42px;
+        font-weight: bold;
+        color: #2563eb;
+    }
+
+    .medicine-table {
+        --bs-table-bg: var(--surface);
+        --bs-table-color: var(--text);
+        --bs-table-border-color: var(--border);
+        vertical-align: middle;
+    }
+
+    .medicine-table thead th {
+        background: #2563eb;
+        color: white;
+        padding: 15px;
+    }
+
+    .medicine-table tbody td {
+        padding: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .medicine-name {
+        color: #2563eb;
+        font-weight: 700;
+    }
+
+    .instruction-box {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 20px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+
+    .prescriber-box {
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+        margin-top: 30px;
+    }
+
+    .rx-footer {
+        border-top: 1px solid var(--border);
+        text-align: center;
+        padding-top: 20px;
+        margin-top: 25px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    /* DOWNLOAD PDF BUTTON */
+
+    .download-pdf-btn {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 18px;
+        text-decoration: none;
+        font-weight: 600;
+        box-shadow: 0 4px 0 #1e40af;
+        transition: .2s ease;
+    }
+
+    .download-pdf-btn:hover {
+        background: #1d4ed8;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .download-pdf-btn:active {
+        transform: translateY(2px);
+        box-shadow: none;
+    }
+
+    /* PRINT DESIGN */
+
+    @media print {
+
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        body {
+            background: white !important;
+            color: black !important;
+        }
+
+        .sidebar,
+        .topbar,
+        .messages-container,
+        .no-print {
+            display: none !important;
+        }
+
+        .main-content,
+        .page-body,
+        .container-fluid {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
+
+        .prescription-paper {
+            background: white !important;
+            color: black !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+        }
+
+        .rx-detail-card,
+        .instruction-box {
+            background: white !important;
+            color: black !important;
+            border: 1px solid #cccccc !important;
+        }
+
+        .rx-label,
+        .rx-value,
+        .rx-footer {
+            color: black !important;
+        }
+
+        .medicine-table {
+            --bs-table-bg: white;
+            --bs-table-color: black;
+            --bs-table-border-color: #cccccc;
+        }
+
+        .medicine-table thead th {
+            background: #eeeeee !important;
+            color: black !important;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
+        }
+
+        tr,
+        .rx-detail-card,
+        .prescriber-box {
+            break-inside: avoid;
+        }
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- ========================================== -->
+    <!-- PAGE HEADER -->
+    <!-- ========================================== -->
+
+    <div class="rx-detail-banner no-print">
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-file-earmark-medical-fill me-2"></i>
+
+            Prescription Details
+
+        </h2>
+
+        <p>
+
+            Prescription Number:
+            {{ prescription.prescription_number }}
+
+        </p>
+
+        <div class="d-flex gap-3 flex-wrap">
+
+            <!-- BACK BUTTON -->
+
+            <a href="{% url 'prescription_list' %}"
+               class="btn btn-light">
+
+                <i class="bi bi-arrow-left me-2"></i>
+
+                Back to Prescriptions
+
+            </a>
+
+
+            <!-- EDIT BUTTON - DOCTOR ONLY -->
+
+            {% if role == 'Doctor' %}
+
+            <a href="{% url 'prescription_edit' prescription.pk %}"
+               class="btn btn-warning">
+
+                <i class="bi bi-pencil-square me-2"></i>
+
+                Edit Prescription
+
+            </a>
+
+            {% endif %}
+
+
+            <!-- PRINT BUTTON -->
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn btn-success">
+
+                <i class="bi bi-printer-fill me-2"></i>
+
+                Print Prescription
+
+            </button>
+
+
+            <!-- DOWNLOAD PDF BUTTON -->
+
+            <a href="{% url 'prescription_pdf' prescription.pk %}"
+               class="download-pdf-btn">
+
+                <i class="bi bi-file-earmark-pdf-fill me-2"></i>
+
+                Download PDF
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- PRESCRIPTION PAPER -->
+    <!-- ========================================== -->
+
+    <div class="prescription-paper">
+
+
+        <!-- HOSPITAL HEADER -->
+
+        <div class="hospital-header">
+
+            <div class="hospital-logo">
+
+                <i class="bi bi-heart-pulse-fill"></i>
+
+            </div>
+
+            <h2 class="fw-bold">
+
+                MediCare Hospital
+
+            </h2>
+
+            <p class="text-muted">
+
+                Smart Hospital Management System
+
+            </p>
+
+            <h4 class="rx-heading">
+
+                MEDICAL PRESCRIPTION
+
+            </h4>
+
+        </div>
+
+
+        <!-- PRESCRIPTION NUMBER AND DATE -->
+
+        <div class="d-flex justify-content-between
+                    flex-wrap gap-3 mb-4">
+
+            <div>
+
+                <div class="rx-label">
+
+                    Prescription Number
+
+                </div>
+
+                <h5 class="fw-bold text-primary">
+
+                    {{ prescription.prescription_number }}
+
+                </h5>
+
+            </div>
+
+            <div>
+
+                <div class="rx-label">
+
+                    Prescription Date
+
+                </div>
+
+                <h5 class="fw-bold">
+
+                    {{ prescription.created_at|date:"d M Y" }}
+
+                </h5>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- PATIENT AND DOCTOR INFORMATION -->
+        <!-- ========================================== -->
+
+        <div class="row g-4 mb-4">
+
+
+            <!-- PATIENT DETAILS -->
+
+            <div class="col-lg-6">
+
+                <div class="rx-detail-card">
+
+                    <h5 class="rx-section-title">
+
+                        <i class="bi bi-person-fill text-primary me-2"></i>
+
+                        Patient Information
+
+                    </h5>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Patient ID
+                        </span>
+
+                        <span class="rx-value">
+
+                            {{ patient.patient_id }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Patient Name
+                        </span>
+
+                        <span class="rx-value">
+
+                            {{ patient.name }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Age
+                        </span>
+
+                        <span class="rx-value">
+
+                            {{ patient.age }} Years
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Gender
+                        </span>
+
+                        <span class="rx-value">
+
+                            {{ patient.get_gender_display }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Blood Group
+                        </span>
+
+                        <span class="rx-value text-danger">
+
+                            {{ patient.blood_group|default:"N/A" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- DOCTOR DETAILS -->
+
+            <div class="col-lg-6">
+
+                <div class="rx-detail-card">
+
+                    <h5 class="rx-section-title">
+
+                        <i class="bi bi-person-badge-fill text-primary me-2"></i>
+
+                        Doctor Information
+
+                    </h5>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Doctor Name
+                        </span>
+
+                        <span class="rx-value">
+
+                            Dr. {{ doctor.name }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Specialization
+                        </span>
+
+                        <span class="rx-value">
+
+                            {{ doctor.get_specialization_display }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Qualification
+                        </span>
+
+                        <span class="rx-value">
+
+                            {{ doctor.qualification|default:"N/A" }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="rx-info-row">
+
+                        <span class="rx-label">
+                            Department
+                        </span>
+
+                        <span class="rx-value">
+
+                            {{ doctor.department.name|default:"N/A" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- DIAGNOSIS -->
+        <!-- ========================================== -->
+
+        <div class="mb-4">
+
+            <h5 class="rx-section-title">
+
+                <i class="bi bi-clipboard2-pulse-fill text-primary me-2"></i>
+
+                Diagnosis
+
+            </h5>
+
+            <div class="instruction-box">
+
+                {{ consultation.diagnosis|linebreaksbr }}
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- ALLERGIES -->
+        <!-- ========================================== -->
+
+        <div class="mb-4">
+
+            <h5 class="rx-section-title text-danger">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                Allergies
+
+            </h5>
+
+            <div class="instruction-box">
+
+                {{ patient.allergies|default:"Not recorded"|linebreaksbr }}
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- MEDICINE TABLE -->
+        <!-- ========================================== -->
+
+        <div class="mb-4">
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+
+                <span class="rx-symbol">℞</span>
+
+                <h4 class="fw-bold mb-0">
+
+                    Prescribed Medicines
+
+                </h4>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered medicine-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>No.</th>
+
+                            <th>Medicine Name</th>
+
+                            <th>Dosage</th>
+
+                            <th>Frequency</th>
+
+                            <th>Duration</th>
+
+                            <th>Instructions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for medicine in medicines %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ forloop.counter }}
+
+                            </td>
+
+
+                            <td class="medicine-name">
+
+                                {{ medicine.medicine_name }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ medicine.dosage }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ medicine.frequency }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ medicine.duration }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ medicine.instructions|default:"—"|linebreaksbr }}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="6" class="text-center">
+
+                                No medicine records found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- GENERAL INSTRUCTIONS -->
+        <!-- ========================================== -->
+
+        <div class="mb-4">
+
+            <h5 class="rx-section-title">
+
+                <i class="bi bi-journal-medical text-primary me-2"></i>
+
+                General Instructions
+
+            </h5>
+
+            <div class="instruction-box">
+
+                {{ prescription.instructions|default:"No additional instructions."|linebreaksbr }}
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- FOLLOW-UP DATE -->
+        <!-- ========================================== -->
+
+        <div class="mb-4">
+
+            <h5 class="rx-section-title">
+
+                <i class="bi bi-calendar-event-fill text-primary me-2"></i>
+
+                Follow-up Date
+
+            </h5>
+
+            <div class="instruction-box">
+
+                {% if consultation.follow_up_date %}
+
+                    <strong>
+
+                        {{ consultation.follow_up_date|date:"d M Y" }}
+
+                    </strong>
+
+                {% else %}
+
+                    No follow-up scheduled.
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- PRESCRIBER INFORMATION -->
+        <!-- ========================================== -->
+
+        <div class="prescriber-box text-end">
+
+            <h5 class="fw-bold">
+
+                Dr. {{ doctor.name }}
+
+            </h5>
+
+            <p class="mb-1">
+
+                {{ doctor.qualification }}
+
+            </p>
+
+            <p class="mb-1">
+
+                {{ doctor.get_specialization_display }}
+
+            </p>
+
+            <small class="text-muted">
+
+                Prescriber Information
+
+            </small>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- PRESCRIPTION FOOTER -->
+        <!-- ========================================== -->
+
+        <div class="rx-footer">
+
+            <p class="mb-1">
+
+                MediCare 3D — Hospital Management System
+
+            </p>
+
+            <p class="mb-1">
+
+                Electronically generated record.
+
+            </p>
+
+            <p class="mb-0">
+
+                Last Updated:
+                {{ prescription.updated_at|date:"d M Y, h:i A" }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- FOOTER ACTION BUTTONS -->
+    <!-- ========================================== -->
+
+    <div class="d-flex gap-3 flex-wrap mt-4 mb-4 no-print">
+
+
+        <!-- BACK BUTTON -->
+
+        <a href="{% url 'prescription_list' %}"
+           class="btn btn-outline-secondary px-4 py-3">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back
+
+        </a>
+
+
+        <!-- CONSULTATION BUTTON - DOCTOR ONLY -->
+
+        {% if role == 'Doctor' %}
+
+        <a href="{% url 'consultation_detail' consultation.pk %}"
+           class="btn btn-primary px-4 py-3">
+
+            <i class="bi bi-clipboard2-pulse-fill me-2"></i>
+
+            View Consultation
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- DOWNLOAD PDF BUTTON -->
+
+        <a href="{% url 'prescription_pdf' prescription.pk %}"
+           class="download-pdf-btn px-4 py-3">
+
+            <i class="bi bi-download me-2"></i>
+
+            Download Prescription PDF
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,577 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | MediCare 3D</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'hms/css/style.css' %}">
+
+    <style>
+
+        body.login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            background: linear-gradient(
+                135deg, #071d49, #174bb5, #14b8a6
+            );
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+
+        .bubble {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255,255,255,.08);
+            pointer-events: none;
+            animation: bubbleFloat 7s ease-in-out infinite;
+        }
+
+        .bubble-one {
+            width: 350px;
+            height: 350px;
+            top: -100px;
+            left: -100px;
+        }
+
+        .bubble-two {
+            width: 280px;
+            height: 280px;
+            bottom: -70px;
+            right: -70px;
+            animation-delay: 2s;
+        }
+
+        @keyframes bubbleFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(25px);
+            }
+        }
+
+        /* Main Login Container */
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            min-height: 620px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-radius: 30px;
+            overflow: hidden;
+            background: rgba(255,255,255,.12);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,.25);
+            box-shadow: 0 35px 90px rgba(0,0,0,.25);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Left Side */
+
+        .login-visual {
+            padding: 45px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .medical-scene {
+            width: 100%;
+            height: 280px;
+            position: relative;
+            display: grid;
+            place-items: center;
+            perspective: 1000px;
+        }
+
+        .medical-cube {
+            width: 160px;
+            height: 160px;
+            border-radius: 40px;
+            background: linear-gradient(
+                145deg, #ffffff, #bfdbfe
+            );
+            color: #2563eb;
+            display: grid;
+            place-items: center;
+            font-size: 80px;
+            box-shadow:
+                0 15px 0 #93c5fd,
+                0 25px 0 #3b82f6,
+                0 40px 60px rgba(0,0,0,.25);
+            animation: cubeFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes cubeFloat {
+
+            0%, 100% {
+                transform: translateY(0) rotate(-8deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(8deg);
+            }
+        }
+
+        .floating-icon {
+            position: absolute;
+            width: 65px;
+            height: 65px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.2);
+            border: 1px solid rgba(255,255,255,.3);
+            display: grid;
+            place-items: center;
+            font-size: 30px;
+            box-shadow: 0 12px 25px rgba(0,0,0,.15);
+            animation: bubbleFloat 4s ease-in-out infinite;
+        }
+
+        .medical-icon-one {
+            top: 15px;
+            left: 5%;
+        }
+
+        .medical-icon-two {
+            top: 25px;
+            right: 5%;
+            animation-delay: 1s;
+        }
+
+        .medical-icon-three {
+            bottom: 20px;
+            left: 10%;
+            animation-delay: 2s;
+        }
+
+        .medical-icon-four {
+            bottom: 10px;
+            right: 8%;
+            animation-delay: 3s;
+        }
+
+        .login-visual h1 {
+            font-size: 38px;
+            font-weight: 800;
+            margin-top: 25px;
+        }
+
+        .login-visual p {
+            color: #dbeafe;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .feature-tags {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .feature-tags span {
+            padding: 8px 14px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.12);
+            font-size: 12px;
+        }
+
+        /* Right Side */
+
+        .login-panel {
+            background: var(--surface);
+            color: var(--text);
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: linear-gradient(
+                145deg, #60a5fa, #2563eb
+            );
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 6px 0 #1d4ed8;
+            margin-bottom: 25px;
+        }
+
+        .login-panel h2 {
+            font-weight: 800;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .login-panel .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .login-input {
+            position: relative;
+        }
+
+        .login-input > i {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        .login-input input {
+            width: 100%;
+            padding: 15px 45px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--background);
+            color: var(--text);
+            outline: none;
+            transition: .3s;
+        }
+
+        .login-input input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        /* Login Button */
+
+        .btn-login {
+            width: 100%;
+            border: none;
+            padding: 15px;
+            border-radius: 13px;
+            color: white;
+            font-weight: 600;
+            background: linear-gradient(
+                135deg, #2563eb, #1d4ed8
+            );
+            box-shadow: 0 6px 0 #1e40af;
+            transition: .25s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #1e40af;
+        }
+
+        .btn-login:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1e40af;
+        }
+
+        .register-text {
+            text-align: center;
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 28px;
+        }
+
+        .register-text a {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .login-footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 35px;
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 768px) {
+
+            .login-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .login-visual {
+                display: none;
+            }
+
+            .login-panel {
+                padding: 35px 25px;
+            }
+
+            body.login-page {
+                padding: 15px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body class="login-page">
+
+    <div class="bubble bubble-one"></div>
+    <div class="bubble bubble-two"></div>
+
+    <div class="login-wrapper">
+
+        <!-- Left Side: 3D Medical Design -->
+
+        <section class="login-visual">
+
+            <div class="medical-scene" aria-hidden="true">
+
+                <div class="floating-icon medical-icon-one">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+                <div class="floating-icon medical-icon-two">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+
+                <div class="medical-cube">
+                    <i class="bi bi-hospital-fill"></i>
+                </div>
+
+                <div class="floating-icon medical-icon-three">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+
+                <div class="floating-icon medical-icon-four">
+                    <i class="bi bi-bandaid"></i>
+                </div>
+
+            </div>
+
+            <h1>MediCare 3D</h1>
+
+            <p>
+                A smarter way to manage healthcare,
+                patients, doctors and hospital operations
+                from one powerful platform.
+            </p>
+
+            <div class="feature-tags">
+
+                <span>
+                    <i class="bi bi-shield-check"></i>
+                    Secure Access
+                </span>
+
+                <span>
+                    <i class="bi bi-people"></i>
+                    Patient Care
+                </span>
+
+                <span>
+                    <i class="bi bi-calendar-check"></i>
+                    Smart Booking
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- Right Side: Login Form -->
+
+        <section class="login-panel">
+
+            <div class="login-logo">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </div>
+
+            <h2>Welcome Back!</h2>
+
+            <p class="login-subtitle">
+                Sign in to your hospital management account.
+            </p>
+
+            {% for msg in messages %}
+
+                <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags }}{% endif %}">
+
+                    {{ msg }}
+
+                </div>
+
+            {% endfor %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <!-- Username -->
+
+                <div class="mb-4">
+
+                    <label for="username" class="form-label">
+                        Username
+                    </label>
+
+                    <div class="login-input">
+
+                        <i class="bi bi-person"></i>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Password -->
+
+                <div class="mb-4">
+
+                    <label for="password" class="form-label">
+                        Password
+                    </label>
+
+                    <div class="login-input">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="passwordToggle"
+                            aria-label="Show password"
+                        >
+                            <i class="bi bi-eye"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-login">
+
+                    Sign In
+
+                    <i class="bi bi-arrow-right ms-2"></i>
+
+                </button>
+
+            </form>
+
+            <div class="register-text">
+
+                Don't have an account?
+
+                <a href="{% url 'register' %}">
+                    Create Account
+                </a>
+
+            </div>
+
+            <div class="login-footer">
+
+                <i class="bi bi-shield-lock"></i>
+
+                MediCare 3D | Hospital Management System
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script>
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const passwordToggle =
+            document.getElementById("passwordToggle");
+
+        passwordToggle.addEventListener("click", function () {
+
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+
+            this.innerHTML = isHidden
+                ? '<i class="bi bi-eye-slash"></i>'
+                : '<i class="bi bi-eye"></i>';
+
+            this.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+
+        });
+
+    </script>
+
+    <script src="{% static 'hms/js/main.js' %}"></script>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+{% extends 'hms/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+
+    <div class="card border-0 shadow rounded-4 p-4 mb-4 text-white"
+         style="background: linear-gradient(135deg, #0f172a, #2563eb, #0891b2);">
+
+        <h2>
+            <i class="bi bi-clipboard2-pulse-fill"></i>
+            {{ title }}
+        </h2>
+
+        <p class="mb-0">
+            Manage patient consultation records.
+        </p>
+
+    </div>
+
+
+    <!-- Patient Information -->
+
+    <div class="card border-0 shadow rounded-4 p-4 mb-4">
+
+        <h4 class="mb-4">
+            <i class="bi bi-person-circle text-primary"></i>
+            Patient Information
+        </h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <small>Patient Name</small>
+                <h5>{{ patient.name }}</h5>
+            </div>
+
+            <div class="col-md-4">
+                <small>Patient ID</small>
+                <h5>{{ patient.patient_id }}</h5>
+            </div>
+
+            <div class="col-md-4">
+                <small>Doctor</small>
+                <h5>Dr. {{ doctor.name }}</h5>
+            </div>
+
+            <div class="col-md-4">
+                <small>Appointment Date</small>
+                <h5>{{ appointment.appointment_date }}</h5>
+            </div>
+
+            <div class="col-md-4">
+                <small>Appointment Time</small>
+                <h5>{{ appointment.appointment_time }}</h5>
+            </div>
+
+            <div class="col-md-4">
+                <small>Appointment Status</small>
+                <h5>{{ appointment.status }}</h5>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Consultation Form -->
+
+    <div class="card border-0 shadow rounded-4 p-4">
+
+        <h4 class="mb-4">
+            <i class="bi bi-journal-medical text-primary"></i>
+            Consultation Information
+        </h4>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold"
+                           for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="text-danger">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                        <div class="text-danger mt-2">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <div class="d-flex gap-3 flex-wrap">
+
+                <button type="submit"
+                        class="btn btn-primary px-4 py-3 rounded-3">
+
+                    <i class="bi bi-check-circle-fill"></i>
+                    Save Consultation
+
+                </button>
+
+                <a href="{% url 'doctor_patient_detail' patient.pk %}"
+                   class="btn btn-outline-secondary px-4 py-3 rounded-3">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

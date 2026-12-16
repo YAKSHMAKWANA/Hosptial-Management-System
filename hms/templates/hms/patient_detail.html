@@ -1,0 +1,1023 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}{{ patient.name }} | MediCare 3D{% endblock %}
+
+{% block page_title %}Patient Profile{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* Profile Banner */
+
+    .profile-banner {
+        background: linear-gradient(
+            135deg, #071d49, #2563eb, #0d9488
+        );
+        color: white;
+        padding: 35px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .profile-avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 28px;
+        background: linear-gradient(
+            145deg, #ffffff, #bfdbfe
+        );
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-size: 48px;
+        font-weight: 800;
+        flex-shrink: 0;
+        box-shadow:
+            0 8px 0 #93c5fd,
+            0 15px 0 #3b82f6,
+            0 25px 35px rgba(0,0,0,.2);
+
+        animation: profileFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes profileFloat {
+
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-8px);
+        }
+
+    }
+
+    .profile-heading {
+        flex: 1;
+        min-width: 180px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-heading h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .profile-heading p {
+        color: #dbeafe;
+        margin-bottom: 15px;
+    }
+
+    .profile-tag {
+        display: inline-block;
+        padding: 7px 14px;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 20px;
+        font-size: 12px;
+        margin: 3px;
+    }
+
+    /* Profile Statistics */
+
+    .profile-stat {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        height: 100%;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+        transition: .3s;
+    }
+
+    .profile-stat:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(37,99,235,.15);
+    }
+
+    .profile-stat-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .icon-blue {
+        background: #dbeafe;
+        color: #2563eb;
+        box-shadow: 0 4px 0 #93c5fd;
+    }
+
+    .icon-green {
+        background: #ccfbf1;
+        color: #0d9488;
+        box-shadow: 0 4px 0 #5eead4;
+    }
+
+    .icon-red {
+        background: #fee2e2;
+        color: #dc2626;
+        box-shadow: 0 4px 0 #fca5a5;
+    }
+
+    .profile-stat h3 {
+        font-size: 26px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .profile-stat small {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    /* Information Cards */
+
+    .profile-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(37,99,235,.06);
+    }
+
+    .profile-card-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 17px;
+        font-weight: 700;
+        padding-bottom: 18px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .profile-card-title i {
+        color: #2563eb;
+        font-size: 22px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+        overflow-wrap: anywhere;
+    }
+
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .detail-item i {
+        color: #2563eb;
+        font-size: 18px;
+        width: 22px;
+        flex-shrink: 0;
+    }
+
+    .detail-item small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .detail-item strong {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    /* Medical Information */
+
+    .medical-box {
+        padding: 18px;
+        border-radius: 14px;
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-left: 4px solid #2563eb;
+        margin-bottom: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .medical-box h6 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .medical-box p {
+        color: var(--text);
+        font-size: 14px;
+        margin-bottom: 0;
+        white-space: pre-wrap;
+    }
+
+    .allergy-box {
+        border-left-color: #dc2626;
+    }
+
+    .allergy-box h6 {
+        color: #dc2626;
+    }
+
+    /* Tables */
+
+    .profile-table {
+        width: 100%;
+        font-size: 13px;
+        color: var(--text);
+        margin-bottom: 0;
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text);
+        --bs-table-border-color: var(--border);
+    }
+
+    .profile-table th {
+        background: var(--background);
+        color: var(--muted);
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 14px;
+    }
+
+    .profile-table td {
+        padding: 15px 12px;
+        vertical-align: middle;
+    }
+
+    /* Status Badges */
+
+    .profile-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .status-completed,
+    .status-paid {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-scheduled {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-pending,
+    .status-partial {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-cancelled,
+    .status-no-show {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    /* Quick Actions */
+
+    .profile-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        transition: .25s;
+    }
+
+    .profile-action:hover {
+        transform: translateY(-3px);
+    }
+
+    .action-blue {
+        background: #2563eb;
+        color: white;
+        box-shadow: 0 4px 0 #1e40af;
+    }
+
+    .action-blue:hover {
+        color: white;
+        background: #1d4ed8;
+    }
+
+    .action-green {
+        background: #0d9488;
+        color: white;
+        box-shadow: 0 4px 0 #0f766e;
+    }
+
+    .action-green:hover {
+        color: white;
+        background: #0f766e;
+    }
+
+    .action-purple {
+        background: #7c3aed;
+        color: white;
+        box-shadow: 0 4px 0 #6d28d9;
+    }
+
+    .action-purple:hover {
+        color: white;
+        background: #6d28d9;
+    }
+
+    /* Empty State */
+
+    .profile-empty {
+        padding: 30px 15px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .profile-empty i {
+        display: block;
+        font-size: 35px;
+        color: #93c5fd;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+
+        .profile-banner {
+            padding: 25px;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .profile-heading {
+            flex-basis: 100%;
+        }
+
+        .profile-card {
+            padding: 18px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .profile-avatar {
+            animation: none;
+        }
+
+        .profile-stat,
+        .profile-action {
+            transition: none;
+        }
+
+    }
+
+</style>
+
+
+<!-- Back Button -->
+
+<div class="mb-4">
+
+    <a href="{% url 'patient_list' %}"
+       class="btn btn-outline-primary">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Back to Patients
+
+    </a>
+
+</div>
+
+
+<!-- Patient Profile Banner -->
+
+<div class="profile-banner">
+
+    <div class="profile-avatar">
+
+        {{ patient.name|first|upper }}
+
+    </div>
+
+    <div class="profile-heading">
+
+        <h2>{{ patient.name }}</h2>
+
+        <p>
+
+            <i class="bi bi-person-vcard me-1"></i>
+
+            Patient ID: {{ patient.patient_id }}
+
+        </p>
+
+        <span class="profile-tag">
+
+            <i class="bi bi-person me-1"></i>
+
+            {{ patient.get_gender_display }}
+
+        </span>
+
+        <span class="profile-tag">
+
+            <i class="bi bi-calendar3 me-1"></i>
+
+            {{ patient.age }} Years
+
+        </span>
+
+        <span class="profile-tag">
+
+            <i class="bi bi-droplet-fill me-1"></i>
+
+            {{ patient.blood_group|default:"Not Recorded" }}
+
+        </span>
+
+    </div>
+
+    <a href="{% url 'patient_edit' patient.pk %}"
+       class="btn btn-light px-4 py-2">
+
+        <i class="bi bi-pencil-square me-2"></i>
+
+        Edit Profile
+
+    </a>
+
+</div>
+
+
+<!-- Statistics Cards -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-4">
+
+        <div class="profile-stat">
+
+            <div class="profile-stat-icon icon-blue">
+
+                <i class="bi bi-calendar-check"></i>
+
+            </div>
+
+            <div>
+
+                <h3>{{ appointments|length }}</h3>
+
+                <small>Total Appointments</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="profile-stat">
+
+            <div class="profile-stat-icon icon-green">
+
+                <i class="bi bi-receipt-cutoff"></i>
+
+            </div>
+
+            <div>
+
+                <h3>{{ bills|length }}</h3>
+
+                <small>Total Bills</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="profile-stat">
+
+            <div class="profile-stat-icon icon-red">
+
+                <i class="bi bi-droplet-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h3>
+
+                    {{ patient.blood_group|default:"N/A" }}
+
+                </h3>
+
+                <small>Blood Group</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Main Profile Layout -->
+
+<div class="row g-4">
+
+    <!-- Left Column -->
+
+    <div class="col-xl-4">
+
+        <!-- Personal Information -->
+
+        <div class="profile-card">
+
+            <div class="profile-card-title">
+
+                <i class="bi bi-person-lines-fill"></i>
+
+                Personal Information
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-person-fill"></i>
+
+                <div>
+                    <small>Full Name</small>
+                    <strong>{{ patient.name }}</strong>
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-person-vcard"></i>
+
+                <div>
+                    <small>Patient ID</small>
+                    <strong>{{ patient.patient_id }}</strong>
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-calendar3"></i>
+
+                <div>
+                    <small>Age</small>
+                    <strong>{{ patient.age }} Years</strong>
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-person"></i>
+
+                <div>
+                    <small>Gender</small>
+                    <strong>{{ patient.get_gender_display }}</strong>
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-calendar-check"></i>
+
+                <div>
+                    <small>Registration Date</small>
+                    <strong>
+                        {{ patient.created_at|date:"d M Y" }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Contact Information -->
+
+        <div class="profile-card">
+
+            <div class="profile-card-title">
+
+                <i class="bi bi-telephone-fill"></i>
+
+                Contact Information
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-telephone"></i>
+
+                <div>
+                    <small>Phone Number</small>
+                    <strong>{{ patient.phone }}</strong>
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-envelope"></i>
+
+                <div>
+                    <small>Email Address</small>
+                    <strong>
+                        {{ patient.email|default:"Not Provided" }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-geo-alt-fill"></i>
+
+                <div>
+                    <small>Residential Address</small>
+                    <strong>{{ patient.address }}</strong>
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <i class="bi bi-telephone-plus"></i>
+
+                <div>
+                    <small>Emergency Contact</small>
+                    <strong>
+                        {{ patient.emergency_contact|default:"Not Provided" }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Quick Actions -->
+
+        <div class="profile-card">
+
+            <div class="profile-card-title">
+
+                <i class="bi bi-lightning-charge-fill"></i>
+
+                Quick Actions
+
+            </div>
+
+            <a href="{% url 'patient_edit' patient.pk %}"
+               class="profile-action action-blue">
+
+                <i class="bi bi-pencil-square"></i>
+
+                Edit Patient
+
+            </a>
+
+            <a hhref="{% url 'appointment_add' %}?patient={{ patient.pk }}"
+               class="profile-action action-green">
+
+                <i class="bi bi-calendar-plus"></i>
+
+                Book Appointment
+
+            </a>
+
+            <a href="{% url 'bill_add' %}"
+               class="profile-action action-purple">
+
+                <i class="bi bi-receipt"></i>
+
+                Generate Bill
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Right Column -->
+
+    <div class="col-xl-8">
+
+        <!-- Medical History -->
+
+        <div class="profile-card">
+
+            <div class="profile-card-title">
+
+                <i class="bi bi-heart-pulse-fill"></i>
+
+                Medical Information
+
+            </div>
+
+            <div class="medical-box">
+
+                <h6>
+
+                    <i class="bi bi-clipboard2-pulse me-2"></i>
+
+                    Medical History
+
+                </h6>
+
+                <p>{{ patient.medical_history|default:"No medical history recorded." }}</p>
+
+            </div>
+
+            <div class="medical-box allergy-box mb-0">
+
+                <h6>
+
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+
+                    Allergies
+
+                </h6>
+
+                <p>{{ patient.allergies|default:"No allergy information recorded." }}</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Appointment History -->
+
+        <div class="profile-card">
+
+            <div class="profile-card-title">
+
+                <i class="bi bi-calendar2-check-fill"></i>
+
+                Appointment History
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table profile-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Date & Time</th>
+                            <th>Doctor</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for a in appointments %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ a.appointment_date|date:"d M Y" }}
+
+                                <div class="text-muted small">
+
+                                    {{ a.appointment_time|time:"h:i A" }}
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <strong>Dr. {{ a.doctor.name }}</strong>
+
+                            </td>
+
+                            <td>
+
+                                {{ a.reason|truncatechars:35 }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="profile-status status-{{ a.status|slugify }}">
+
+                                    {{ a.status }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'appointment_edit' a.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="Edit appointment">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="5">
+
+                                <div class="profile-empty">
+
+                                    <i class="bi bi-calendar-x"></i>
+
+                                    No appointments found.
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- Billing History -->
+
+        <div class="profile-card">
+
+            <div class="profile-card-title">
+
+                <i class="bi bi-wallet2"></i>
+
+                Billing History
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table profile-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Bill No.</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>View</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for b in bills %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>{{ b.bill_number }}</strong>
+
+                            </td>
+
+                            <td>
+
+                                {{ b.bill_date|date:"d M Y" }}
+
+                            </td>
+
+                            <td>₹{{ b.total_amount|floatformat:2 }}</td>
+
+                            <td class="text-success">
+
+                                ₹{{ b.paid_amount|floatformat:2 }}
+
+                            </td>
+
+                            <td>
+
+                                ₹{{ b.balance_amount|floatformat:2 }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="profile-status status-{{ b.payment_status|slugify }}">
+
+                                    {{ b.payment_status }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'bill_detail' b.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="View bill">
+
+                                    <i class="bi bi-eye-fill"></i>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="7">
+
+                                <div class="profile-empty">
+
+                                    <i class="bi bi-receipt"></i>
+
+                                    No billing records found.
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

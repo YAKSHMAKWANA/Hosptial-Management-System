@@ -1,0 +1,21 @@
+<div class="d-flex flex-wrap gap-2 no-print">
+
+    <a href="{% url 'export_csv' report_type %}"
+       class="btn btn-primary">
+
+        <i class="bi bi-filetype-csv me-2"></i>
+
+        Export CSV
+
+    </a>
+
+    <a href="{% url 'export_excel' report_type %}"
+       class="btn btn-success">
+
+        <i class="bi bi-file-earmark-excel-fill me-2"></i>
+
+        Export Excel
+
+    </a>
+
+</div>

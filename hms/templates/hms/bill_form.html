@@ -1,0 +1,1130 @@
+
+{% extends 'hms/base.html' %}
+
+{% block title %}{{ title }} | MediCare 3D{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .billing-banner {
+        background: linear-gradient(135deg, #071d49, #2563eb, #0d9488);
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 25px;
+        box-shadow: 0 12px 30px rgba(37,99,235,.2);
+    }
+
+    .billing-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(37,99,235,.08);
+    }
+
+    .billing-section-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 22px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .billing-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: inline-grid;
+        place-items: center;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        margin-right: 10px;
+        box-shadow: 0 4px 0 #1e40af;
+    }
+
+    .billing-card .form-label {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .billing-card .form-control,
+    .billing-card .form-select {
+        min-height: 46px;
+        border-radius: 10px;
+    }
+
+    .summary-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(37,99,235,.12);
+        position: sticky;
+        top: 90px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .summary-label {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .summary-value {
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .total-amount-box {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+        padding: 25px;
+        border-radius: 18px;
+        margin-top: 20px;
+        box-shadow: 0 6px 0 #1e3a8a;
+    }
+
+    .total-amount-box h2 {
+        font-weight: 800;
+        margin-top: 8px;
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .balance-box {
+        background: rgba(239,68,68,.08);
+        border: 1px solid rgba(239,68,68,.2);
+        padding: 20px;
+        border-radius: 16px;
+        margin-top: 20px;
+    }
+
+    .payment-info {
+        background: rgba(37,99,235,.08);
+        border: 1px solid rgba(37,99,235,.2);
+        border-radius: 14px;
+        padding: 18px;
+        line-height: 1.7;
+    }
+
+    .save-bill-btn {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 14px 28px;
+        font-weight: 600;
+        box-shadow: 0 5px 0 #1e40af;
+        transition: .2s ease;
+    }
+
+    .save-bill-btn:hover {
+        background: #1d4ed8;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .save-bill-btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    @media (max-width: 991px) {
+
+        .summary-card {
+            position: static;
+        }
+
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+
+    <div class="billing-banner">
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-receipt-cutoff me-2"></i>
+
+            {{ title }}
+
+        </h2>
+
+        <p class="mb-3">
+
+            Manage hospital charges, discounts and billing details.
+
+        </p>
+
+        <a href="{% url 'bill_list' %}"
+           class="btn btn-light">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back to Billing
+
+        </a>
+
+    </div>
+
+
+    <!-- BILL FORM -->
+
+    <form method="POST" id="billForm">
+
+        {% csrf_token %}
+
+
+        <!-- FORM ERRORS -->
+
+        {% if form.errors %}
+
+        <div class="alert alert-danger rounded-3">
+
+            <h6 class="fw-bold">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                Please correct the following errors.
+
+            </h6>
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                {% for error in field.errors %}
+
+                    <div>
+
+                        {{ field.label }}: {{ error }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+
+        <div class="row g-4">
+
+
+            <!-- LEFT SIDE -->
+
+            <div class="col-xl-8 col-lg-7">
+
+
+                <!-- PATIENT INFORMATION -->
+
+                <div class="billing-card">
+
+                    <h5 class="billing-section-title">
+
+                        <span class="billing-icon">
+
+                            <i class="bi bi-person-fill"></i>
+
+                        </span>
+
+                        Patient & Appointment
+
+                    </h5>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="{{ form.patient.id_for_label }}">
+
+                                Patient *
+
+                            </label>
+
+                            {{ form.patient }}
+
+                            {% for error in form.patient.errors %}
+
+                            <div class="field-error">
+                                {{ error }}
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="{{ form.appointment.id_for_label }}">
+
+                                Appointment (Optional)
+
+                            </label>
+
+                            {{ form.appointment }}
+
+                            {% for error in form.appointment.errors %}
+
+                            <div class="field-error">
+                                {{ error }}
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- HOSPITAL CHARGES -->
+
+                <div class="billing-card">
+
+                    <h5 class="billing-section-title">
+
+                        <span class="billing-icon">
+
+                            <i class="bi bi-currency-rupee"></i>
+
+                        </span>
+
+                        Hospital Charges
+
+                    </h5>
+
+
+                    <div class="row g-4">
+
+
+                        <!-- CONSULTATION FEE -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="{{ form.consultation_fee.id_for_label }}">
+
+                                <i class="bi bi-person-badge text-primary me-1"></i>
+
+                                Consultation Fee
+
+                            </label>
+
+                            {{ form.consultation_fee }}
+
+                            {{ form.consultation_fee.errors }}
+
+                        </div>
+
+
+                        <!-- MEDICINE CHARGES -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="{{ form.medicine_charges.id_for_label }}">
+
+                                <i class="bi bi-capsule text-primary me-1"></i>
+
+                                Medicine Charges
+
+                            </label>
+
+                            {{ form.medicine_charges }}
+
+                            {{ form.medicine_charges.errors }}
+
+                        </div>
+
+
+                        <!-- LAB CHARGES -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="{{ form.lab_charges.id_for_label }}">
+
+                                <i class="bi bi-clipboard2-pulse text-primary me-1"></i>
+
+                                Lab Charges
+
+                            </label>
+
+                            {{ form.lab_charges }}
+
+                            {{ form.lab_charges.errors }}
+
+                        </div>
+
+
+                        <!-- OTHER CHARGES -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="{{ form.other_charges.id_for_label }}">
+
+                                <i class="bi bi-plus-circle text-primary me-1"></i>
+
+                                Other Charges
+
+                            </label>
+
+                            {{ form.other_charges }}
+
+                            {{ form.other_charges.errors }}
+
+                        </div>
+
+
+                        <!-- DISCOUNT -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="{{ form.discount.id_for_label }}">
+
+                                <i class="bi bi-tag-fill text-success me-1"></i>
+
+                                Discount Amount
+
+                            </label>
+
+                            {{ form.discount }}
+
+                            {{ form.discount.errors }}
+
+                            <div class="field-error"
+                                 id="discountError"
+                                 style="display:none;">
+
+                                Discount cannot exceed subtotal.
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- SUBTOTAL -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+
+                                Subtotal
+
+                            </label>
+
+                            <div class="form-control fw-bold"
+                                 id="subtotalField">
+
+                                ₹ 0.00
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PAYMENT INFORMATION -->
+
+                <div class="billing-card">
+
+                    <h5 class="billing-section-title">
+
+                        <span class="billing-icon">
+
+                            <i class="bi bi-wallet2"></i>
+
+                        </span>
+
+                        Payment Information
+
+                    </h5>
+
+
+                    <div class="payment-info">
+
+                        <i class="bi bi-info-circle-fill text-primary me-2"></i>
+
+                        Payment status is calculated automatically.
+
+                        Payments can be recorded separately after
+                        saving the bill.
+
+                        Partial payments and payment history are
+                        managed through the Payment Management module.
+
+                    </div>
+
+
+                    {% if bill %}
+
+                    <div class="row g-3 mt-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+
+                                Already Paid
+
+                            </label>
+
+                            <div class="form-control fw-bold text-success">
+
+                                ₹ {{ bill.paid_amount|floatformat:2 }}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+
+                                Current Payment Status
+
+                            </label>
+
+                            <div class="form-control fw-bold">
+
+                                {{ bill.payment_status }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- BILLING NOTES -->
+
+                <div class="billing-card">
+
+                    <h5 class="billing-section-title">
+
+                        <span class="billing-icon">
+
+                            <i class="bi bi-journal-text"></i>
+
+                        </span>
+
+                        Additional Notes
+
+                    </h5>
+
+                    <label class="form-label"
+                           for="{{ form.notes.id_for_label }}">
+
+                        Billing Notes
+
+                    </label>
+
+                    {{ form.notes }}
+
+                    {{ form.notes.errors }}
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+
+                <div class="d-flex gap-3 flex-wrap mb-4">
+
+                    <button type="submit"
+                            class="save-bill-btn"
+                            id="saveBillBtn">
+
+                        <i class="bi bi-check-circle-fill me-2"></i>
+
+                        Save Bill
+
+                    </button>
+
+
+                    <a href="{% url 'bill_list' %}"
+                       class="btn btn-outline-secondary px-4 py-3">
+
+                        <i class="bi bi-x-circle me-2"></i>
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT SIDE: BILL SUMMARY -->
+
+            <div class="col-xl-4 col-lg-5">
+
+                <div class="summary-card">
+
+                    <h5 class="billing-section-title">
+
+                        <span class="billing-icon">
+
+                            <i class="bi bi-calculator-fill"></i>
+
+                        </span>
+
+                        Bill Summary
+
+                    </h5>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Consultation Fee
+
+                        </span>
+
+                        <span class="summary-value"
+                              id="consultationDisplay">
+
+                            ₹ 0.00
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Medicine Charges
+
+                        </span>
+
+                        <span class="summary-value"
+                              id="medicineDisplay">
+
+                            ₹ 0.00
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Lab Charges
+
+                        </span>
+
+                        <span class="summary-value"
+                              id="labDisplay">
+
+                            ₹ 0.00
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Other Charges
+
+                        </span>
+
+                        <span class="summary-value"
+                              id="otherDisplay">
+
+                            ₹ 0.00
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Subtotal
+
+                        </span>
+
+                        <span class="summary-value"
+                              id="subtotalDisplay">
+
+                            ₹ 0.00
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Discount
+
+                        </span>
+
+                        <span class="summary-value text-success"
+                              id="discountDisplay">
+
+                            - ₹ 0.00
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- TOTAL AMOUNT -->
+
+                    <div class="total-amount-box">
+
+                        <small>
+
+                            <i class="bi bi-receipt me-2"></i>
+
+                            Total Bill Amount
+
+                        </small>
+
+                        <h2 id="totalDisplay">
+
+                            ₹ 0.00
+
+                        </h2>
+
+                    </div>
+
+
+                    <!-- PAID AMOUNT -->
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Already Paid
+
+                        </span>
+
+                        <span class="summary-value text-success"
+                              id="paidDisplay">
+
+                            ₹ 0.00
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- PENDING BALANCE -->
+
+                    <div class="balance-box">
+
+                        <small class="text-danger fw-bold">
+
+                            <i class="bi bi-wallet-fill me-2"></i>
+
+                            Pending Balance
+
+                        </small>
+
+                        <h3 class="fw-bold text-danger mt-2 mb-0"
+                            id="balanceDisplay">
+
+                            ₹ 0.00
+
+                        </h3>
+
+                    </div>
+
+
+                    <!-- AUTOMATIC PAYMENT STATUS -->
+
+                    <div class="summary-row mt-3">
+
+                        <span class="summary-label">
+
+                            Payment Status
+
+                        </span>
+
+                        <span class="badge bg-warning text-dark px-3 py-2"
+                              id="statusDisplay">
+
+                            Pending
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- VALIDATION ERROR -->
+
+                    <div class="alert alert-danger mt-3 mb-0"
+                         id="billingError"
+                         role="alert"
+                         style="display:none;">
+
+                    </div>
+
+
+                    <div class="text-center mt-4">
+
+                        <small class="text-muted">
+
+                            <i class="bi bi-shield-check me-1"></i>
+
+                            Automatic Billing Calculation
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- LIVE BILL CALCULATION -->
+
+{% load l10n %}
+
+<div id="billingData"
+     data-paid="{% if bill %}{{ bill.paid_amount|unlocalize }}{% else %}0{% endif %}"
+     hidden>
+</div>
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const chargeFields = [
+
+        'consultation_fee',
+        'medicine_charges',
+        'lab_charges',
+        'other_charges',
+        'discount'
+
+    ];
+
+    const paidAmount = Number(
+        document.getElementById('billingData').dataset.paid
+    ) || 0;
+
+    const paidCents = Math.round(paidAmount * 100);
+
+    const saveButton = document.getElementById('saveBillBtn');
+
+    const billingError = document.getElementById('billingError');
+
+    const discountError = document.getElementById('discountError');
+
+    const billForm = document.getElementById('billForm');
+
+
+    // FORMAT CURRENCY
+
+    function formatCurrency(cents) {
+
+        return new Intl.NumberFormat('en-IN', {
+
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+
+        }).format(cents / 100);
+
+    }
+
+
+    // GET AMOUNT IN PAISE
+
+    function getAmount(fieldName) {
+
+        const field = document.getElementById('id_' + fieldName);
+
+        if (!field) {
+
+            return 0;
+
+        }
+
+        return Math.round(Number(field.value || 0) * 100);
+
+    }
+
+
+    // UPDATE DISPLAY
+
+    function updateDisplay(id, value) {
+
+        document.getElementById(id).textContent =
+            formatCurrency(value);
+
+    }
+
+
+    // CALCULATE BILL
+
+    function calculateBill() {
+
+        const consultation = getAmount('consultation_fee');
+
+        const medicine = getAmount('medicine_charges');
+
+        const lab = getAmount('lab_charges');
+
+        const other = getAmount('other_charges');
+
+        const discount = getAmount('discount');
+
+
+        const subtotal = consultation + medicine + lab + other;
+
+        const total = subtotal - discount;
+
+        const balance = total - paidCents;
+
+
+        // RESET VALIDATION
+
+        let errorMessage = '';
+
+        discountError.style.display = 'none';
+
+
+        // NEGATIVE AMOUNT VALIDATION
+
+        const invalidAmount = [
+
+            consultation,
+            medicine,
+            lab,
+            other,
+            discount,
+            paidCents
+
+        ].some(value => !Number.isFinite(value) || value < 0);
+
+
+        if (invalidAmount) {
+
+            errorMessage = 'Amounts must be valid and non-negative.';
+
+        }
+
+
+        // DISCOUNT VALIDATION
+
+        else if (discount > subtotal) {
+
+            errorMessage = 'Discount cannot exceed subtotal.';
+
+            discountError.style.display = 'block';
+
+        }
+
+
+        // EXISTING PAYMENT VALIDATION
+
+        else if (paidCents > total) {
+
+            errorMessage =
+                'Bill total cannot be less than the already paid amount.';
+
+        }
+
+
+        // MAXIMUM AMOUNT VALIDATION
+
+        else if (total > 9999999999) {
+
+            errorMessage = 'Total bill exceeds the allowed amount.';
+
+        }
+
+
+        // UPDATE SUMMARY
+
+        updateDisplay('consultationDisplay', consultation);
+
+        updateDisplay('medicineDisplay', medicine);
+
+        updateDisplay('labDisplay', lab);
+
+        updateDisplay('otherDisplay', other);
+
+        updateDisplay('subtotalDisplay', subtotal);
+
+        updateDisplay('subtotalField', subtotal);
+
+        updateDisplay('totalDisplay', total);
+
+        updateDisplay('paidDisplay', paidCents);
+
+        updateDisplay('balanceDisplay', balance);
+
+
+        document.getElementById('discountDisplay').textContent =
+            '- ' + formatCurrency(discount);
+
+
+        // AUTOMATIC PAYMENT STATUS
+
+        const status = document.getElementById('statusDisplay');
+
+
+        if (errorMessage) {
+
+            status.textContent = 'Invalid';
+
+            status.className = 'badge bg-danger px-3 py-2';
+
+            billingError.textContent = errorMessage;
+
+            billingError.style.display = 'block';
+
+            saveButton.disabled = true;
+
+            return false;
+
+        }
+
+
+        billingError.style.display = 'none';
+
+        saveButton.disabled = false;
+
+
+        if (paidCents === total) {
+
+            status.textContent = 'Paid';
+
+            status.className = 'badge bg-success px-3 py-2';
+
+        }
+
+        else if (paidCents === 0) {
+
+            status.textContent = 'Pending';
+
+            status.className = 'badge bg-danger px-3 py-2';
+
+        }
+
+        else {
+
+            status.textContent = 'Partial';
+
+            status.className =
+                'badge bg-warning text-dark px-3 py-2';
+
+        }
+
+        return true;
+
+    }
+
+
+    // LIVE INPUT EVENTS
+
+    chargeFields.forEach(function (fieldName) {
+
+        const field = document.getElementById('id_' + fieldName);
+
+        if (field) {
+
+            field.setAttribute('min', '0');
+
+            field.setAttribute('step', '0.01');
+
+            field.addEventListener('input', calculateBill);
+
+            field.addEventListener('change', calculateBill);
+
+        }
+
+    });
+
+
+    // VALIDATE BEFORE SUBMISSION
+
+    billForm.addEventListener('submit', function (event) {
+
+        if (!calculateBill()) {
+
+            event.preventDefault();
+
+        }
+
+    });
+
+
+    // INITIAL CALCULATION
+
+    calculateBill();
+
+});
+
+</script>
+
+{% endblock %}

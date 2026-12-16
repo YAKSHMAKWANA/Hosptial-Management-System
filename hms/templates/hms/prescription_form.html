@@ -1,0 +1,919 @@
+{% extends 'hms/base.html' %}
+
+{% block title %}{{ title }} | MediCare 3D{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .prescription-banner {
+        background: linear-gradient(135deg, #071d49, #2563eb, #0d9488);
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 25px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .prescription-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(37,99,235,.08);
+    }
+
+    .section-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+        background: #dbeafe;
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-size: 25px;
+        box-shadow: 0 5px 0 #93c5fd;
+        flex-shrink: 0;
+    }
+
+    .patient-info {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .info-label {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .info-value {
+        font-size: 17px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .medicine-card {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-left: 5px solid #2563eb;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .medicine-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-weight: bold;
+        box-shadow: 0 4px 0 #1e40af;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .prescription-card .form-control {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 15px;
+    }
+
+    .prescription-card .form-control::placeholder {
+        color: var(--muted);
+    }
+
+    .prescription-card .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    .add-medicine-btn {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 0 #166534;
+    }
+
+    .add-medicine-btn:hover {
+        background: #15803d;
+        color: white;
+    }
+
+    .remove-medicine-btn {
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 15px;
+        font-weight: 600;
+    }
+
+    .remove-medicine-btn:hover {
+        background: #fecaca;
+    }
+
+    .save-prescription-btn {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 14px;
+        font-weight: 600;
+        box-shadow: 0 5px 0 #1e40af;
+    }
+
+    .save-prescription-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .medicine-counter {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 15px 20px;
+        font-weight: 600;
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+
+    <div class="prescription-banner">
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-file-earmark-medical-fill me-2"></i>
+
+            {{ title }}
+
+        </h2>
+
+        <p class="mb-3">
+            Manage patient prescription and medicine records.
+        </p>
+
+        <a href="{% url 'consultation_detail' consultation.pk %}"
+           class="btn btn-light">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Consultation
+
+        </a>
+
+    </div>
+
+
+    <!-- PATIENT INFORMATION -->
+
+    <div class="prescription-card">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="section-icon">
+
+                <i class="bi bi-person-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h4 class="fw-bold mb-1">
+                    Patient Information
+                </h4>
+
+                <small class="text-muted">
+                    Consultation and patient details
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="row g-3">
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="patient-info">
+
+                    <div class="info-label">
+                        Patient Name
+                    </div>
+
+                    <div class="info-value">
+                        {{ patient.name }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="patient-info">
+
+                    <div class="info-label">
+                        Patient ID
+                    </div>
+
+                    <div class="info-value">
+                        {{ patient.patient_id }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="patient-info">
+
+                    <div class="info-label">
+                        Age / Gender
+                    </div>
+
+                    <div class="info-value">
+
+                        {{ patient.age }} Years /
+                        {{ patient.get_gender_display }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="patient-info">
+
+                    <div class="info-label">
+                        Doctor
+                    </div>
+
+                    <div class="info-value">
+                        Dr. {{ doctor.name }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <div class="patient-info">
+
+                    <div class="info-label">
+                        Diagnosis
+                    </div>
+
+                    <div class="info-value">
+                        {{ consultation.diagnosis }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <div class="patient-info">
+
+                    <div class="info-label">
+                        Allergies
+                    </div>
+
+                    <div class="info-value text-danger">
+
+                        {{ patient.allergies|default:"Not recorded" }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRESCRIPTION FORM -->
+
+    <form method="POST" id="prescriptionForm">
+
+        {% csrf_token %}
+
+
+        <!-- FORM ERRORS -->
+
+        {% if form.non_field_errors %}
+
+        <div class="alert alert-danger">
+
+            {{ form.non_field_errors }}
+
+        </div>
+
+        {% endif %}
+
+
+        {% if formset.non_form_errors %}
+
+        <div class="alert alert-danger">
+
+            {{ formset.non_form_errors }}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- MEDICINES SECTION -->
+
+        <div class="prescription-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3 mb-4">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="section-icon">
+
+                        <i class="bi bi-capsule-pill"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h4 class="fw-bold mb-1">
+                            Medicines
+                        </h4>
+
+                        <small class="text-muted">
+                            Add prescription medicine records
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <button type="button"
+                        id="addMedicine"
+                        class="add-medicine-btn">
+
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+
+                    Add Medicine
+
+                </button>
+
+            </div>
+
+
+            <!-- DJANGO MANAGEMENT FORM -->
+
+            {{ formset.management_form }}
+
+
+            <!-- MEDICINE FORMS -->
+
+            <div id="medicineContainer">
+
+                {% for medicine_form in formset %}
+
+                <div class="medicine-card">
+
+                    {% for hidden in medicine_form.hidden_fields %}
+
+                        {{ hidden }}
+
+                        {% for error in hidden.errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+
+                    <div class="d-none">
+
+                        {{ medicine_form.DELETE }}
+
+                    </div>
+
+
+                    {% if medicine_form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+
+                        {{ medicine_form.non_field_errors }}
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-4">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            <div class="medicine-number">
+
+                                {{ forloop.counter }}
+
+                            </div>
+
+                            <h5 class="fw-bold mb-0">
+
+                                Medicine Record
+
+                            </h5>
+
+                        </div>
+
+
+                        <button type="button"
+                                class="remove-medicine-btn">
+
+                            <i class="bi bi-trash-fill me-1"></i>
+
+                            Remove
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        {% for field in medicine_form.visible_fields %}
+
+                            {% if field.name != 'DELETE' %}
+
+                            <div class="{% if field.name == 'medicine_name' or field.name == 'instructions' %}col-12{% else %}col-md-4{% endif %}">
+
+                                <label class="form-label"
+                                       for="{{ field.id_for_label }}">
+
+                                    {{ field.label }}
+
+                                    {% if field.field.required %}
+
+                                    <span class="text-danger">*</span>
+
+                                    {% endif %}
+
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+
+                                <div class="field-error">
+
+                                    {{ error }}
+
+                                </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- TOTAL MEDICINES -->
+
+            <div class="medicine-counter">
+
+                <div class="d-flex justify-content-between">
+
+                    <span>
+
+                        <i class="bi bi-capsule me-2"></i>
+
+                        Total Medicine Rows
+
+                    </span>
+
+                    <span id="medicineCount"
+                          class="text-primary">
+
+                        0
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GENERAL INSTRUCTIONS -->
+
+        <div class="prescription-card">
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+
+                <div class="section-icon">
+
+                    <i class="bi bi-journal-medical"></i>
+
+                </div>
+
+                <h4 class="fw-bold mb-0">
+
+                    General Instructions
+
+                </h4>
+
+            </div>
+
+            <label class="form-label"
+                   for="{{ form.instructions.id_for_label }}">
+
+                Instructions
+
+            </label>
+
+            {{ form.instructions }}
+
+            {% for error in form.instructions.errors %}
+
+            <div class="field-error">
+
+                {{ error }}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="d-flex gap-3 flex-wrap mb-4">
+
+            <button type="submit"
+                    class="save-prescription-btn">
+
+                <i class="bi bi-check-circle-fill me-2"></i>
+
+                Save Prescription
+
+            </button>
+
+
+            <a href="{% url 'consultation_detail' consultation.pk %}"
+               class="btn btn-outline-secondary px-4 py-3">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Cancel
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- EMPTY MEDICINE TEMPLATE -->
+
+<template id="emptyMedicineTemplate">
+
+    <div class="medicine-card">
+
+        {% for hidden in formset.empty_form.hidden_fields %}
+
+            {{ hidden }}
+
+        {% endfor %}
+
+
+        <div class="d-none">
+
+            {{ formset.empty_form.DELETE }}
+
+        </div>
+
+
+        <div class="d-flex justify-content-between
+                    align-items-center mb-4">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="medicine-number">
+
+                    1
+
+                </div>
+
+                <h5 class="fw-bold mb-0">
+
+                    Medicine Record
+
+                </h5>
+
+            </div>
+
+
+            <button type="button"
+                    class="remove-medicine-btn">
+
+                <i class="bi bi-trash-fill me-1"></i>
+
+                Remove
+
+            </button>
+
+        </div>
+
+
+        <div class="row g-3">
+
+            {% for field in formset.empty_form.visible_fields %}
+
+                {% if field.name != 'DELETE' %}
+
+                <div class="{% if field.name == 'medicine_name' or field.name == 'instructions' %}col-12{% else %}col-md-4{% endif %}">
+
+                    <label class="form-label"
+                           for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+
+                        <span class="text-danger">*</span>
+
+                        {% endif %}
+
+                    </label>
+
+                    {{ field }}
+
+                </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</template>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById(
+        "medicineContainer"
+    );
+
+    const addButton = document.getElementById(
+        "addMedicine"
+    );
+
+    const totalForms = document.getElementById(
+        "id_medicines-TOTAL_FORMS"
+    );
+
+    const template = document.getElementById(
+        "emptyMedicineTemplate"
+    );
+
+    const medicineCount = document.getElementById(
+        "medicineCount"
+    );
+
+    const maxMedicines = 20;
+
+
+    // GET ACTIVE MEDICINE FORMS
+
+    function getActiveCards() {
+
+        return Array.from(
+            container.querySelectorAll(".medicine-card")
+        ).filter(function (card) {
+
+            const deleteField = card.querySelector(
+                'input[name$="-DELETE"]'
+            );
+
+            return !deleteField || !deleteField.checked;
+
+        });
+
+    }
+
+
+    // UPDATE MEDICINE COUNTER
+
+    function updateMedicineCount() {
+
+        const activeCards = getActiveCards();
+
+        medicineCount.textContent = activeCards.length;
+
+        activeCards.forEach(function (card, index) {
+
+            card.querySelector(
+                ".medicine-number"
+            ).textContent = index + 1;
+
+            const removeButton = card.querySelector(
+                ".remove-medicine-btn"
+            );
+
+            removeButton.disabled = activeCards.length <= 1;
+
+        });
+
+        addButton.disabled =
+            activeCards.length >= maxMedicines;
+
+    }
+
+
+    // ADD NEW MEDICINE
+
+    addButton.addEventListener("click", function () {
+
+        if (getActiveCards().length >= maxMedicines) {
+
+            return;
+
+        }
+
+        const formIndex = parseInt(
+            totalForms.value, 10
+        );
+
+        const newForm = template.innerHTML.replace(
+            /__prefix__/g,
+            formIndex
+        );
+
+        container.insertAdjacentHTML(
+            "beforeend",
+            newForm
+        );
+
+        totalForms.value = formIndex + 1;
+
+        updateMedicineCount();
+
+    });
+
+
+    // REMOVE MEDICINE
+
+    container.addEventListener("click", function (event) {
+
+        const removeButton = event.target.closest(
+            ".remove-medicine-btn"
+        );
+
+        if (!removeButton) {
+
+            return;
+
+        }
+
+        if (getActiveCards().length <= 1) {
+
+            return;
+
+        }
+
+        const card = removeButton.closest(
+            ".medicine-card"
+        );
+
+        const deleteField = card.querySelector(
+            'input[name$="-DELETE"]'
+        );
+
+        if (deleteField) {
+
+            deleteField.checked = true;
+
+            card.style.display = "none";
+
+            card.querySelectorAll(
+                "input, textarea, select"
+            ).forEach(function (field) {
+
+                field.removeAttribute("required");
+
+            });
+
+        }
+
+        updateMedicineCount();
+
+    });
+
+
+    // HIDE PREVIOUSLY DELETED FORMS
+
+    container.querySelectorAll(
+        ".medicine-card"
+    ).forEach(function (card) {
+
+        const deleteField = card.querySelector(
+            'input[name$="-DELETE"]'
+        );
+
+        if (deleteField && deleteField.checked) {
+
+            card.style.display = "none";
+
+            card.querySelectorAll(
+                "input, textarea, select"
+            ).forEach(function (field) {
+
+                field.removeAttribute("required");
+
+            });
+
+        }
+
+    });
+
+
+    // INITIAL MEDICINE COUNT
+
+    updateMedicineCount();
+
+});
+
+</script>
+
+{% endblock %}

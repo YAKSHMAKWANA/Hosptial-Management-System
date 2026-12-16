@@ -1,0 +1,148 @@
+{% extends 'hms/base.html' %}
+
+{% block title %}
+Link Patient Account
+{% endblock %}
+
+{% block page_title %}
+Link Patient Account
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="card border-0 shadow-lg mb-4"
+         style="background: linear-gradient(135deg, #2563eb, #06b6d4);
+                color: white; border-radius: 20px;">
+
+        <div class="card-body p-4">
+
+            <h3>
+                <i class="bi bi-person-check-fill"></i>
+                Link Patient Account
+            </h3>
+
+            <p class="mb-0">
+                Connect hospital patient records with login accounts.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-lg"
+                 style="border-radius: 20px;">
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+
+                        {% endif %}
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person-fill"></i>
+                                Select Patient
+                            </label>
+
+                            {{ form.patient }}
+
+                            {% for error in form.patient.errors %}
+                                <small class="text-danger">
+                                    {{ error }}
+                                </small>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person-circle"></i>
+                                Select User Account
+                            </label>
+
+                            {{ form.user }}
+
+                            {% for error in form.user.errors %}
+                                <small class="text-danger">
+                                    {{ error }}
+                                </small>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="alert alert-warning">
+
+                            <i class="bi bi-shield-check"></i>
+
+                            Verify the patient's identity and ownership
+                            of the selected login account before linking.
+
+                        </div>
+
+                        <div class="form-check mb-4">
+
+                            {{ form.verified }}
+
+                            <label class="form-check-label"
+                                   for="{{ form.verified.id_for_label }}">
+
+                                Patient identity has been verified.
+
+                            </label>
+
+                            {% for error in form.verified.errors %}
+                                <div class="text-danger">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="d-flex gap-3">
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+
+                                <i class="bi bi-link-45deg"></i>
+                                Link Account
+
+                            </button>
+
+                            <a href="{% url 'patient_list' %}"
+                               class="btn btn-secondary px-4">
+
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

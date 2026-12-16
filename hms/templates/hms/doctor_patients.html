@@ -1,0 +1,413 @@
+{% extends 'hms/base.html' %}
+
+{% block title %}My Patients | MediCare 3D{% endblock %}
+
+{% block page_title %}My Patients{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .patients-banner {
+        background: linear-gradient(135deg, #071d49, #2563eb, #0d9488);
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .patients-banner h2 {
+        font-weight: 800;
+    }
+
+    .banner-icon {
+        width: 90px;
+        height: 90px;
+        background: #dbeafe;
+        color: #2563eb;
+        border-radius: 24px;
+        display: grid;
+        place-items: center;
+        font-size: 45px;
+        box-shadow: 0 8px 0 #93c5fd;
+        animation: floatIcon 4s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-8px);
+        }
+    }
+
+    .patient-search {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 20px;
+        border-radius: 18px;
+        margin-bottom: 25px;
+    }
+
+    .my-patient-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 25px;
+        border-radius: 24px;
+        height: 100%;
+        box-shadow: 0 10px 30px rgba(37,99,235,.08);
+        transition: .3s ease;
+    }
+
+    .my-patient-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 35px rgba(37,99,235,.15);
+    }
+
+    .patient-avatar-large {
+        width: 75px;
+        height: 75px;
+        background: linear-gradient(145deg, #dbeafe, #93c5fd);
+        color: #1d4ed8;
+        border-radius: 22px;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        font-weight: 800;
+        box-shadow: 0 5px 0 #60a5fa;
+        flex-shrink: 0;
+    }
+
+    .patient-card-header {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .patient-card-header h5 {
+        font-weight: 700;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .patient-card-header small {
+        color: var(--muted);
+    }
+
+    .patient-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .patient-info-item {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .patient-info-item small {
+        color: var(--muted);
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .patient-info-item strong {
+        font-size: 15px;
+    }
+
+    .view-patient-btn {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 0 #1e40af;
+        transition: .3s;
+    }
+
+    .view-patient-btn:hover {
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .patient-empty {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    @media (max-width: 768px) {
+
+        .banner-icon {
+            display: none;
+        }
+
+        .patients-banner {
+            padding: 22px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .banner-icon {
+            animation: none;
+        }
+
+        .my-patient-card,
+        .view-patient-btn {
+            transition: none;
+        }
+
+        .my-patient-card:hover,
+        .view-patient-btn:hover {
+            transform: none;
+        }
+
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- Welcome Banner -->
+
+    <div class="patients-banner">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-people-fill me-2"></i>
+                My Patients
+            </h2>
+
+            <p class="mb-2">
+                View your assigned patients and medical information.
+            </p>
+
+            <strong>
+                Matching Patients: {{ total_patients }}
+            </strong>
+
+        </div>
+
+        <div class="banner-icon">
+
+            <i class="bi bi-people-fill"></i>
+
+        </div>
+
+    </div>
+
+
+    <!-- Search Section -->
+
+    <div class="patient-search">
+
+        <form method="GET">
+
+            <div class="row g-3">
+
+                <div class="col-md-8">
+
+                    <input type="text"
+                           name="q"
+                           value="{{ q }}"
+                           class="form-control"
+                           aria-label="Search patients"
+                           placeholder="Search patient name or patient ID...">
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+
+                        <i class="bi bi-search me-1"></i>
+                        Search
+
+                    </button>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <a href="{% url 'doctor_patients' %}"
+                       class="btn btn-outline-secondary w-100">
+
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Patient Cards -->
+
+    <div class="row g-4">
+
+        {% for patient in patients %}
+
+        <div class="col-xl-4 col-md-6">
+
+            <div class="my-patient-card">
+
+                <!-- Patient Header -->
+
+                <div class="patient-card-header">
+
+                    <div class="patient-avatar-large">
+
+                        {{ patient.name|first|upper }}
+
+                    </div>
+
+                    <div>
+
+                        <h5>{{ patient.name }}</h5>
+
+                        <small>
+                            {{ patient.patient_id }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Patient Information -->
+
+                <div class="patient-info-grid">
+
+                    <div class="patient-info-item">
+
+                        <small>
+                            <i class="bi bi-person me-1"></i>
+                            Age
+                        </small>
+
+                        <strong>
+                            {{ patient.age }} Years
+                        </strong>
+
+                    </div>
+
+
+                    <div class="patient-info-item">
+
+                        <small>
+                            <i class="bi bi-gender-ambiguous me-1"></i>
+                            Gender
+                        </small>
+
+                        <strong>
+                            {{ patient.get_gender_display }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="patient-info-item">
+
+                        <small>
+                            <i class="bi bi-droplet-fill text-danger me-1"></i>
+                            Blood Group
+                        </small>
+
+                        <strong>
+                            {{ patient.blood_group|default:"N/A" }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="patient-info-item">
+
+                        <small>
+                            <i class="bi bi-telephone me-1"></i>
+                            Phone
+                        </small>
+
+                        <strong>
+                            {{ patient.phone }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- View Details Button -->
+
+                <a href="{% url 'doctor_patient_detail' patient.pk %}"
+                   class="btn view-patient-btn w-100">
+
+                    <i class="bi bi-eye-fill me-2"></i>
+
+                    View Patient Details
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="patient-empty">
+
+                <i class="bi bi-people fs-1 text-primary"></i>
+
+                <h4 class="mt-3">
+                    No Patients Found
+                </h4>
+
+                <p>
+                    No matching patients are assigned to you.
+                </p>
+
+                <a href="{% url 'doctor_dashboard' %}"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Dashboard
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

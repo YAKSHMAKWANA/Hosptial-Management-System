@@ -1,0 +1,127 @@
+{% extends 'hms/base.html' %}
+
+{% block title %}
+Book Appointment
+{% endblock %}
+
+{% block page_title %}
+Book Appointment
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="card border-0 shadow-lg mb-4"
+         style="background: linear-gradient(135deg, #2563eb, #06b6d4);
+                color: white;
+                border-radius: 20px;">
+
+        <div class="card-body p-4">
+
+            <h3>
+                <i class="bi bi-calendar-plus-fill"></i>
+                Book Appointment
+            </h3>
+
+            <p class="mb-0">
+                Schedule an appointment with an available doctor.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-lg"
+                 style="border-radius: 20px;">
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-info">
+
+                        <i class="bi bi-person-circle"></i>
+
+                        <strong>Patient:</strong>
+                        {{ patient.name }}
+
+                        <br>
+
+                        <strong>Patient ID:</strong>
+                        {{ patient.patient_id }}
+
+                    </div>
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+
+                        {% endif %}
+
+                        {% for field in form %}
+
+                            <div class="mb-4">
+
+                                <label class="form-label fw-bold"
+                                       for="{{ field.id_for_label }}">
+
+                                    {{ field.label }}
+
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+
+                                    <div class="text-danger mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                        <div class="d-flex gap-3">
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+
+                                <i class="bi bi-calendar-check"></i>
+
+                                Book Appointment
+
+                            </button>
+
+                            <a href="{% url 'patient_dashboard' %}"
+                               class="btn btn-secondary px-4">
+
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

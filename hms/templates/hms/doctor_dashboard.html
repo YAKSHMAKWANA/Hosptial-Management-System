@@ -1,0 +1,669 @@
+{% extends 'hms/base.html' %}
+
+{% block title %}Doctor Dashboard | MediCare 3D{% endblock %}
+
+{% block page_title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* Doctor Welcome Banner */
+
+    .doctor-banner {
+        background: linear-gradient(
+            135deg, #071d49, #2563eb, #0d9488
+        );
+        color: white;
+        padding: 30px;
+        border-radius: 24px;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        box-shadow: 0 15px 35px rgba(37,99,235,.2);
+    }
+
+    .doctor-banner h2 {
+        font-weight: 800;
+    }
+
+    .doctor-banner p {
+        color: #dbeafe;
+        margin-bottom: 0;
+    }
+
+    .doctor-banner-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 25px;
+        background: linear-gradient(145deg, #fff, #bfdbfe);
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-size: 50px;
+        flex-shrink: 0;
+        box-shadow:
+            0 10px 0 #93c5fd,
+            0 18px 0 #3b82f6,
+            0 25px 35px rgba(0,0,0,.2);
+        animation: doctorFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes doctorFloat {
+
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+
+    }
+
+    /* Statistics Cards */
+
+    .doctor-stat-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 25px;
+        height: 100%;
+        box-shadow: 0 10px 30px rgba(37,99,235,.08);
+        transition: .3s ease;
+    }
+
+    .doctor-stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 35px rgba(37,99,235,.15);
+    }
+
+    .doctor-stat-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        font-size: 30px;
+        margin-bottom: 20px;
+    }
+
+    .icon-blue {
+        background: #dbeafe;
+        color: #2563eb;
+        box-shadow: 0 5px 0 #93c5fd;
+    }
+
+    .icon-green {
+        background: #dcfce7;
+        color: #16a34a;
+        box-shadow: 0 5px 0 #86efac;
+    }
+
+    .icon-purple {
+        background: #ede9fe;
+        color: #7c3aed;
+        box-shadow: 0 5px 0 #c4b5fd;
+    }
+
+    .doctor-stat-card h2 {
+        font-size: 35px;
+        font-weight: 800;
+    }
+
+    /* Availability */
+
+    .availability-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 15px 0;
+    }
+
+    .availability-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .available-dot {
+        background: #22c55e;
+        box-shadow: 0 0 12px #22c55e;
+    }
+
+    .unavailable-dot {
+        background: #ef4444;
+        box-shadow: 0 0 12px #ef4444;
+    }
+
+    .availability-btn {
+        width: 100%;
+        border: none;
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+    .availability-btn:hover {
+        transform: translateY(-3px);
+    }
+
+    .make-available {
+        background: #dcfce7;
+        color: #15803d;
+        box-shadow: 0 4px 0 #86efac;
+    }
+
+    .make-unavailable {
+        background: #fee2e2;
+        color: #b91c1c;
+        box-shadow: 0 4px 0 #fca5a5;
+    }
+
+    .availability-info {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 15px;
+    }
+
+    /* Appointment Table */
+
+    .doctor-table-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(37,99,235,.08);
+    }
+
+    .doctor-table-card .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text);
+        --bs-table-hover-color: var(--text);
+        --bs-table-hover-bg: rgba(37,99,235,.06);
+        --bs-table-border-color: var(--border);
+    }
+
+    .patient-name-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .patient-mini-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #dbeafe;
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .doctor-empty {
+        text-align: center;
+        padding: 35px;
+        color: var(--muted);
+    }
+
+    .doctor-empty i {
+        font-size: 45px;
+        color: #2563eb;
+    }
+
+    @media (max-width: 768px) {
+
+        .doctor-banner-icon {
+            display: none;
+        }
+
+        .doctor-banner {
+            padding: 25px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .doctor-banner-icon {
+            animation: none;
+        }
+
+        .doctor-stat-card,
+        .availability-btn {
+            transition: none;
+        }
+
+        .doctor-stat-card:hover,
+        .availability-btn:hover {
+            transform: none;
+        }
+
+    }
+
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- Welcome Banner -->
+
+    <div class="doctor-banner">
+
+        <div>
+
+            <h2>
+
+                Welcome,
+
+                {% if doctor %}
+
+                    Dr. {{ doctor.name }}
+
+                {% else %}
+
+                    {{ user.username }}
+
+                {% endif %}
+
+            </h2>
+
+            {% if doctor %}
+
+                <p class="mb-2">
+                    {{ doctor.get_specialization_display }}
+                </p>
+
+            {% endif %}
+
+            <p>
+                Manage your appointments and patient services.
+            </p>
+
+        </div>
+
+        <div class="doctor-banner-icon"
+             aria-hidden="true">
+
+            <i class="bi bi-person-badge-fill"></i>
+
+        </div>
+
+    </div>
+
+
+    <!-- Doctor Profile Warning -->
+
+    {% if not doctor %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            Your doctor profile is not linked yet.
+            Please contact the administrator.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- Statistics Cards -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- Total Appointments -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="doctor-stat-card">
+
+                <div class="doctor-stat-icon icon-blue">
+
+                    <i class="bi bi-calendar-check-fill"></i>
+
+                </div>
+
+                <h5>Total Appointments</h5>
+
+                <h2>{{ total_appointments }}</h2>
+
+                <small style="color: var(--muted);">
+
+                    All assigned appointments
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Today's Appointments -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="doctor-stat-card">
+
+                <div class="doctor-stat-icon icon-green">
+
+                    <i class="bi bi-calendar-day-fill"></i>
+
+                </div>
+
+                <h5>Today's Appointments</h5>
+
+                <h2>{{ today_appointments }}</h2>
+
+                <small style="color: var(--muted);">
+
+                    Today's assigned appointments
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Doctor Availability -->
+
+        <div class="col-lg-4 col-md-12">
+
+            <div class="doctor-stat-card">
+
+                <div class="doctor-stat-icon icon-purple">
+
+                    <i class="bi bi-heart-pulse-fill"></i>
+
+                </div>
+
+                <h5>My Availability</h5>
+
+                {% if doctor %}
+
+                    {% if doctor.available %}
+
+                        <div class="availability-status text-success">
+
+                            <span class="availability-dot available-dot"></span>
+
+                            Available
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="availability-status text-danger">
+
+                            <span class="availability-dot unavailable-dot"></span>
+
+                            Unavailable
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Availability Form -->
+
+                    <form method="POST"
+                          action="{% url 'doctor_update_availability' %}">
+
+                        {% csrf_token %}
+
+                        {% if doctor.available %}
+
+                            <button type="submit"
+                                    name="available"
+                                    value="false"
+                                    class="availability-btn make-unavailable"
+                                    onclick="return confirm('Make yourself unavailable for new appointments?')">
+
+                                <i class="bi bi-toggle-off me-2"></i>
+
+                                Set Unavailable
+
+                            </button>
+
+                        {% else %}
+
+                            <button type="submit"
+                                    name="available"
+                                    value="true"
+                                    class="availability-btn make-available">
+
+                                <i class="bi bi-toggle-on me-2"></i>
+
+                                Set Available
+
+                            </button>
+
+                        {% endif %}
+
+                    </form>
+
+                    <div class="availability-info">
+
+                        {% if doctor.available %}
+
+                            Patients can book new appointments with you.
+
+                        {% else %}
+
+                            Patients cannot book new appointments with you.
+
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <h5 class="text-warning">
+                        Profile Not Linked
+                    </h5>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Appointment Table -->
+
+    <div class="doctor-table-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <h4 class="mb-0">
+
+                <i class="bi bi-calendar2-check-fill text-primary me-2"></i>
+
+                My Appointments
+
+            </h4>
+
+            <a href="{% url 'appointment_list' %}"
+               class="btn btn-primary rounded-3">
+
+                View All
+
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Patient Name</th>
+
+                        <th>Date</th>
+
+                        <th>Time</th>
+
+                        <th>Reason</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for appointment in appointments %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="patient-name-box">
+
+                                    <div class="patient-mini-avatar">
+
+                                        {{ appointment.patient.name|first|upper }}
+
+                                    </div>
+
+                                    <div>
+
+                                        <strong>
+
+                                            {{ appointment.patient.name }}
+
+                                        </strong>
+
+                                        <br>
+
+                                        <small style="color: var(--muted);">
+
+                                            {{ appointment.patient.patient_id }}
+
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                {{ appointment.appointment_date|date:"d M Y" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ appointment.appointment_time|time:"h:i A" }}
+
+                            </td>
+
+                            <td>
+
+                                {{ appointment.reason|truncatechars:60 }}
+
+                            </td>
+
+                            <td>
+
+                                {% if appointment.status == 'Completed' %}
+
+                                    <span class="badge bg-success">
+                                        Completed
+                                    </span>
+
+                                {% elif appointment.status == 'Scheduled' %}
+
+                                    <span class="badge bg-primary">
+                                        Scheduled
+                                    </span>
+
+                                {% elif appointment.status == 'Cancelled' %}
+
+                                    <span class="badge bg-danger">
+                                        Cancelled
+                                    </span>
+
+                                {% elif appointment.status == 'No Show' %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        No Show
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+
+                                        {{ appointment.status }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="5">
+
+                                <div class="doctor-empty">
+
+                                    <i class="bi bi-calendar-x"></i>
+
+                                    <h5 class="mt-3">
+
+                                        No Appointments Found
+
+                                    </h5>
+
+                                    <p class="mb-0">
+
+                                        No appointments have been assigned to you yet.
+
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
